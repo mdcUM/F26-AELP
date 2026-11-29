@@ -28,7 +28,7 @@ export async function ReviewDetails({ id, tab }: { id?: string; tab: string }) {
 
   return (
     <div className="border">
-      <div className="bg-[#c41f2c] px-6 py-5 text-white">
+      <div className="bg-[#c41f2c] px-6 py-4 text-white">
         <div className="flex items-start gap-3">
           <h2 className="flex-1 text-xl font-medium">{s.title}</h2>
           <Badge className="rounded-[1px] bg-[#141A2E] uppercase text-white">{s.status}</Badge>
