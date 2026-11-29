@@ -1,3 +1,5 @@
+"use client";
+
 export type CompanyRow = {
   id: number;
   name: string | null;
@@ -27,8 +29,8 @@ export function CompaniesTable({ companies }: { companies: CompanyRow[] }) {
               <td className="max-w-md truncate p-3 text-muted-foreground">
                 {c.summary ?? "No summary"}
               </td>
-              <td className="p-3 text-muted-foreground">
-                {new Date(c.created_at).toLocaleDateString("en-US", { timeZone: "UTC" })}
+              <td className="p-3 text-muted-foreground" suppressHydrationWarning>
+                {new Date(c.created_at).toLocaleDateString("en-US")}
               </td>
             </tr>
           ))}
