@@ -15,7 +15,7 @@ export default function ReviewPage({ searchParams }: Props) {
         <TabsWithStatus searchParams={searchParams} />
       </Suspense>
 
-      <div className="grid gap-6 grid-cols-[320px_1fr]">
+      <div className="grid gap-6 grid-cols-[380px_1fr]">
         <Suspense fallback={<p>Loading…</p>}>
           <ListWithStatus searchParams={searchParams} />
         </Suspense>
