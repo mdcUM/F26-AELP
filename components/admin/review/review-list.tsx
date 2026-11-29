@@ -15,7 +15,13 @@ export async function ReviewList({ status, selectedId }: { status: string ; sele
   const { data: submissions, error } = await query.order("created_at", { ascending: false });
 
   if (error) return <p>Error: {error.message}</p>;
-  if (submissions.length === 0) return <p>empty!</p>;
+  if (submissions.length === 0) return (
+    <div className="border px-6 py-3 text-left">
+      <p className="text-[11px] font-medium uppercase tracking-[0.12em] text-muted-foreground">
+        {status === "new" ? "All caught up" : "Nothing here yet"}
+      </p>
+    </div>
+  );
 
   return (
     <ul className="border">
