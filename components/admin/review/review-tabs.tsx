@@ -12,21 +12,30 @@ const tabs = [
 
 export function ReviewTabs({ current, counts}: { current: string ; counts?: Record<string, number>}) {
   return (
-    <div className="flex gap-2 border-b">
+    <div className="mt-4 flex gap-0.5">
       {tabs.map((tab) => {
         const count = counts?.[tab.status];
+        const active = tab.status === current;
         return (
           <Link
             key={tab.status}
             href={`/admin/review?status=${tab.status}`}
-            className={
-              tab.status === current
-                ? "px-3 py-2 border-b-2 border-foreground font-medium"
-                : "px-3 py-2 text-muted-foreground"
-            }
+            className={`flex items-center gap-1.5 px-4 py-2.5 text-sm ${
+              active
+                ? "bg-white font-medium text-[#141A2E]"
+                : "text-white/75 hover:text-white"
+            }`}
           >
             {tab.label}
-            {count !== undefined && ` (${count})`}
+            {count !== undefined && (
+              <span
+                className={`px-1.5 text-[10px] font-medium text-white ${
+                  tab.status === "new" ? "bg-[#c41f2c]" : "bg-[#6B7080]"
+                }`}
+              >
+                {count}
+              </span>
+            )}
           </Link>
         );
       })}

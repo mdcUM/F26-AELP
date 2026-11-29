@@ -9,11 +9,14 @@ type Props = { searchParams: Promise<{ status?: string ; id?: string}> };
 export default function ReviewPage({ searchParams }: Props) {
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="text-2xl font-bold">Review queue</h1>
-
-      <Suspense fallback={<ReviewTabs current="" />}>
-        <TabsWithStatus searchParams={searchParams} />
-      </Suspense>
+      <div className="-mx-8 -mt-8 bg-[#141A2E] px-6 pt-5">
+        <h1 className="text-2xl font-extrabold uppercase tracking-wide text-white">
+          Review queue
+        </h1>
+        <Suspense fallback={<ReviewTabs current="" />}>
+          <TabsWithStatus searchParams={searchParams} />
+        </Suspense>
+      </div>
 
       <div className="grid gap-6 grid-cols-[380px_1fr]">
         <Suspense fallback={<p>Loading…</p>}>
