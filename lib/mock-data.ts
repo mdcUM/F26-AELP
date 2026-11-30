@@ -114,3 +114,9 @@ export const tagStyles: Record<string, string> = {
   "Competition": "bg-blue-100 text-blue-900 [&>i]:bg-blue-500",
   "Kids and safety": "bg-pink-100 text-pink-900 [&>i]:bg-pink-500",
 }
+
+import articleJson from "./articles.json"
+
+export const articleFeed = articleJson.articles
+export const articleTopics = articleJson.topics
+export const articleSettings = articleJson.settings

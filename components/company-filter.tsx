@@ -3,11 +3,20 @@
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { companyFilters } from "@/lib/mock-data"
 
-export function CompanyFilter({ total }: { total: number }) {
+export function CompanyFilter({
+  total,
+  value = "all",
+  onValueChange,
+}: {
+  total: number
+  value?: string
+  onValueChange?: (v: string) => void
+}) {
   return (
     <ToggleGroup
       type="single"
-      defaultValue="all"
+      value={value}
+      onValueChange={(v) => v && onValueChange?.(v)}
       variant="outline"
       size="sm"
       className="flex flex-row flex-wrap justify-start gap-2"

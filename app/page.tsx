@@ -7,7 +7,7 @@ import { SignUpUserSteps } from "@/components/tutorial/sign-up-user-steps";
 import { hasEnvVars } from "@/lib/utils";
 import { SiteNav } from "@/components/site_navigation";
 import { CompanyCard } from "@/components/company-card";
-import { CompanyFilter } from "@/components/company-filter";
+//import { CompanyFilter } from "@/components/company-filter";
 import { companyCards } from "@/lib/mock-data";
 
 // shadcn imports
@@ -17,6 +17,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Search } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { ArticleList } from "@/components/article-list"
 
 export default function Home() {
   const [query, setQuery] = useState("")
@@ -60,9 +61,8 @@ export default function Home() {
               </TabsTrigger>
             </TabsList>
 
-            <TabsContent value="articles" className="flex flex-col gap-4">
-              <CompanyFilter total={30} />
-              {/* article list goes here later */}
+            <TabsContent value="articles">
+              <ArticleList />
             </TabsContent>
 
             <TabsContent value="companies" className="flex flex-col gap-4">
