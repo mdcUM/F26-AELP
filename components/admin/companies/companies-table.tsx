@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 
 export type CompanyRow = {
   id: number;
@@ -25,7 +26,11 @@ export function CompaniesTable({ companies }: { companies: CompanyRow[] }) {
         <tbody>
           {companies.map((c) => (
             <tr key={c.id} className="border-b last:border-0">
-              <td className="p-3 font-medium">{c.name ?? "(unnamed)"}</td>
+              <td className="p-3 font-medium">
+                <Link href={`/admin/companies/${c.id}`} className="hover:underline">
+                  {c.name ?? "(unnamed)"}
+                </Link>
+              </td>
               <td className="max-w-md truncate p-3 text-muted-foreground">
                 {c.summary ?? "No summary"}
               </td>

@@ -2,6 +2,8 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { CompaniesTable } from "@/components/admin/companies/companies-table";
+import Link from "next/link";
+import { buttonVariants } from "@/components/ui/button";
 
 async function CompaniesList() {
   const supabase = await createClient();
@@ -25,7 +27,12 @@ async function CompaniesList() {
 export default function AdminCompaniesPage() {
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="text-2xl font-semibold">Companies</h1>
+      <div className="flex items-center justify-between">
+        <h1 className="text-2xl font-semibold">Companies</h1>
+        <Link href="/admin/companies/new" className={buttonVariants({ size: "sm" })}>
+          Add company
+        </Link>
+      </div>
       <Suspense fallback={<p className="text-sm text-muted-foreground">Loading...</p>}>
         <CompaniesList />
       </Suspense>

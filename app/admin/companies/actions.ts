@@ -1,0 +1,56 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { createClient } from "@/lib/supabase/server";
+import {
+  validateCompany,
+  type CompanyErrors,
+  type CompanyInput,
+} from "@/lib/companies/validation";
+
+export type SaveCompanyResult =
+  | { ok: true; id: number }
+  | { ok: false; errors?: CompanyErrors; message?: string };
+
+export async function saveCompany(
+  id: number | null,
+  input: CompanyInput,
+): Promise<SaveCompanyResult> {
+  const errors = validateCompany(input);
+  if (Object.keys(errors).length > 0) return { ok: false, errors };
+
+  const { data: auth } = await (await createClient()).auth.getClaims();
+  if (!auth) return { ok: false, message: "Your session expired. Sign in again." };
+
+  const supabase = createAdminClient();
+  const name = input.name.trim();
+
+  // The public URL comes from the name, so names must be unique (case-insensitive).
+  // Escape LIKE wildcards so ilike behaves as an exact match.
+  const pattern = name.replace(/[\\%_]/g, "\\$&");
+  let dupQuery = supabase.from("companies").select("id").ilike("name", pattern);
+  if (id) dupQuery = dupQuery.neq("id", id);
+  const { data: dupes, error: dupError } = await dupQuery.limit(1);
+  if (dupError) return { ok: false, message: dupError.message };
+  if (dupes && dupes.length > 0) {
+    return { ok: false, errors: { name: "A company with this name already exists." } };
+  }
+
+  const row = {
+    name,
+    summary: input.summary.trim() || null,
+    aelp_publications: input.aelp_publications.trim() || null,
+    ways_to_act: input.ways_to_act.trim() || null,
+  };
+
+  const { data, error } = id
+    ? await supabase.from("companies").update(row).eq("id", id).select("id").single()
+    : await supabase.from("companies").insert(row).select("id").single();
+  if (error) return { ok: false, message: error.message };
+
+  revalidatePath("/admin/companies");
+  revalidatePath("/companies/[slug]", "page");
+
+  return { ok: true, id: data.id };
+}
