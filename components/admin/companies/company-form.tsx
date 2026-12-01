@@ -64,7 +64,7 @@ export function CompanyForm({
       </div>
 
       <div className="grid gap-2">
-        <Label htmlFor="summary">Summary</Label>
+        <Label htmlFor="summary">Summary (optional)</Label>
         <textarea
           id="summary"
           className={textareaClass}
@@ -74,7 +74,7 @@ export function CompanyForm({
       </div>
 
       <div className="grid gap-2">
-        <Label htmlFor="aelp_publications">AELP publications</Label>
+        <Label htmlFor="aelp_publications">AELP publications (optional)</Label>
         <textarea
           id="aelp_publications"
           className={textareaClass}
@@ -84,7 +84,7 @@ export function CompanyForm({
       </div>
 
       <div className="grid gap-2">
-        <Label htmlFor="ways_to_act">Ways to act</Label>
+        <Label htmlFor="ways_to_act">Ways to act (optional)</Label>
         <textarea
           id="ways_to_act"
           className={textareaClass}
