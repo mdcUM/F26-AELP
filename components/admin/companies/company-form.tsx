@@ -1,11 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { saveCompany } from "@/app/admin/companies/actions";
+import { usePathname, useRouter } from "next/navigation";
 import {
   EMPTY_COMPANY,
   type CompanyErrors,
@@ -23,6 +23,7 @@ export function CompanyForm({
   initial?: CompanyInput;
 }) {
   const router = useRouter();
+  const pathname = usePathname();
   const [company, setCompany] = useState<CompanyInput>(initial);
   const [errors, setErrors] = useState<CompanyErrors>({});
   const [message, setMessage] = useState<string | null>(null);
@@ -40,10 +41,14 @@ export function CompanyForm({
 
     const result = await saveCompany(id, company);
     if (!result.ok) {
-      setErrors(result.errors ?? {});
-      setMessage(result.message ?? null);
-      setSaving(false);
-      return;
+        if (result.sessionExpired) {
+            router.push(`/auth/login?next=${encodeURIComponent(pathname)}`);
+            return;
+        }
+        setErrors(result.errors ?? {});
+        setMessage(result.message ?? null);
+        setSaving(false);
+        return;
     }
 
     router.push("/admin/companies");

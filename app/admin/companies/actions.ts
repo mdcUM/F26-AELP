@@ -11,7 +11,7 @@ import {
 
 export type SaveCompanyResult =
   | { ok: true; id: number }
-  | { ok: false; errors?: CompanyErrors; message?: string };
+  | { ok: false; errors?: CompanyErrors; message?: string; sessionExpired?: boolean };
 
 export async function saveCompany(
   id: number | null,
@@ -21,7 +21,7 @@ export async function saveCompany(
   if (Object.keys(errors).length > 0) return { ok: false, errors };
 
   const { data: auth } = await (await createClient()).auth.getClaims();
-  if (!auth) return { ok: false, message: "Your session expired. Sign in again." };
+  if (!auth) return { ok: false, sessionExpired: true, message: "Your session expired. Sign in again." };
 
   const supabase = createAdminClient();
   const name = input.name.trim();
