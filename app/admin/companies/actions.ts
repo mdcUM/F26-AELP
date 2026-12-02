@@ -54,3 +54,42 @@ export async function saveCompany(
 
   return { ok: true, id: data.id };
 }
+
+export type DeleteCompanyResult =
+  | { ok: true }
+  | { ok: false; message?: string; sessionExpired?: boolean };
+
+export async function deleteCompany(id: number): Promise<DeleteCompanyResult> {
+  const { data: auth } = await (await createClient()).auth.getClaims();
+  if (!auth) {
+    return { ok: false, sessionExpired: true, message: "Your session expired. Sign in again." };
+  }
+
+  const supabase = createAdminClient();
+
+  // Block deletes that would orphan articles
+  const { count, error: countError } = await supabase
+    .from("articles")
+    .select("id", { count: "exact", head: true })
+    .eq("company_id", id);
+  if (countError) return { ok: false, message: countError.message };
+  if (count && count > 0) {
+    return {
+      ok: false,
+      message: `This company has ${count} article${count === 1 ? "" : "s"}. Reassign or delete them first.`,
+    };
+  }
+
+  const { error } = await supabase.from("companies").delete().eq("id", id);
+  if (error) {
+    // 23503 = foreign key violation (some other table still references it)
+    if (error.code === "23503") {
+      return { ok: false, message: "This company is still referenced by other records." };
+    }
+    return { ok: false, message: error.message };
+  }
+
+  revalidatePath("/admin/companies");
+  revalidatePath("/companies/[slug]", "page");
+  return { ok: true };
+}
