@@ -1,16 +1,16 @@
-"use client"
+"use client";
 
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
-import { companyFilters } from "@/lib/mock-data"
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { companyFilters } from "@/lib/mock-data";
 
 export function CompanyFilter({
   total,
   value = "all",
   onValueChange,
 }: {
-  total: number
-  value?: string
-  onValueChange?: (v: string) => void
+  total: number;
+  value?: string;
+  onValueChange?: (v: string) => void;
 }) {
   return (
     <ToggleGroup
@@ -22,13 +22,15 @@ export function CompanyFilter({
       className="flex flex-row flex-wrap justify-start gap-2"
     >
       <ToggleGroupItem value="all">
-        All companies <span className="ml-1.5 font-normal opacity-60">{total}</span>
+        All companies{" "}
+        <span className="ml-1.5 font-normal opacity-60">{total}</span>
       </ToggleGroupItem>
       {companyFilters.map((c) => (
         <ToggleGroupItem key={c.value} value={c.value}>
-          {c.label} <span className="ml-1.5 font-normal opacity-60">{c.count}</span>
+          {c.label}{" "}
+          <span className="ml-1.5 font-normal opacity-60">{c.count}</span>
         </ToggleGroupItem>
       ))}
     </ToggleGroup>
-  )
+  );
 }
