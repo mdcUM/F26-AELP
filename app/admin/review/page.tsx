@@ -4,7 +4,7 @@ import { ReviewList } from "@/components/admin/review/review-list";
 import { ReviewDetails } from "@/components/admin/review/review-details";
 import { createClient } from "@/lib/supabase/server";
 
-type Props = { searchParams: Promise<{ status?: string ; id?: string}> };
+type Props = { searchParams: Promise<{ status?: string ; id?: string; page?: string}> };
 
 export default function ReviewPage({ searchParams }: Props) {
   return (
@@ -58,8 +58,8 @@ async function TabsWithStatus({ searchParams }: Props) {
 }
 
 async function ListWithStatus({ searchParams }: Props) {
-  const { status = "new" , id} = await searchParams;
-  return <ReviewList status={status} selectedId={id}/>;
+  const { status = "new", id, page = "1" } = await searchParams;
+  return <ReviewList status={status} selectedId={id} page={Number(page)} />;
 }
 
 async function DetailWithId({ searchParams }: Props) {

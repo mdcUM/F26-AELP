@@ -1,18 +1,33 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
-export async function ReviewList({ status, selectedId }: { status: string ; selectedId?: string}) {
+export async function ReviewList({ status, selectedId, page = 1}: { status: string ; selectedId?: string; page: number}) {
   const supabase = await createClient();
+  const PAGE_SIZE = 20;
+  const from = (page - 1) * PAGE_SIZE;
+  const to = from + PAGE_SIZE - 1;
+
+  if (page < 1) {
+    redirect(`/admin/review?status=${status}`);
+  }
 
   let query = supabase
   .from("submissions")
-  .select("*");
+  .select("*", { count: "exact" });
 
   if (status !== "all") {
     query = query.eq("status", status);
   }
+  const { data: submissions, error, count } = await query
+  .order("created_at", { ascending: false })
+  .range(from, to);
 
-  const { data: submissions, error } = await query.order("created_at", { ascending: false });
+  const totalPages = Math.ceil((count ?? 0) / PAGE_SIZE);
+
+  if (error && error.code === "PGRST103") {
+    redirect(`/admin/review?status=${status}`);
+  }
 
   if (error) return <p>Error: {error.message}</p>;
   if (submissions.length === 0) return (
@@ -24,13 +39,14 @@ export async function ReviewList({ status, selectedId }: { status: string ; sele
   );
 
   return (
+    <div>
     <ul className="border">
       {submissions.map((s) => {
         const selected = String(s.id) === selectedId;
         return (
           <li key={s.id} className="border-b last:border-b-0">
             <Link
-              href={`/admin/review?status=${status}&id=${s.id}`}
+              href={`/admin/review?status=${status}&page=${page}&id=${s.id}`}
               scroll={false}
               className={`block border-l-[3px] p-3 ${selected ? "border-[#c41f2c] bg-muted" : "border-transparent"}`}
             >
@@ -60,5 +76,21 @@ export async function ReviewList({ status, selectedId }: { status: string ; sele
         );
       })}
     </ul>
+    {totalPages > 1 && (
+      <div className="flex items-center justify-between border-t p-3 text-sm">
+        {page > 1 ? (
+          <Link href={`/admin/review?status=${status}&page=${page - 1}`} scroll={false}>
+            ← Previous
+          </Link>
+        ) : <span />}
+        <span className="text-muted-foreground">Page {page} of {totalPages}</span>
+        {page < totalPages ? (
+          <Link href={`/admin/review?status=${status}&page=${page + 1}`} scroll={false}>
+            Next →
+          </Link>
+        ) : <span />}
+      </div>
+    )}
+    </div>
   );
 }
