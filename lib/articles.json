@@ -1,0 +1,467 @@
+{
+ "settings": {
+  "pageTitle": "Big Tech Abuses",
+  "subtitle": "The companies shaping our lives. The harms behind their power. Explore the reporting, understand the issues, and find ways to act.",
+  "pageSize": 10,
+  "searchPlaceholder": "Search articles, sources, or companies (e.g. Ring, FTC, iCloud)",
+  "note": "Sample editorial content for design purposes, not a verified reporting record.",
+  "cta": {
+   "title": "Have a monopoly issue?",
+   "button": "Tell us",
+   "selectLabel": "Select your industry",
+   "industries": [
+    "Retail and e-commerce",
+    "Software and apps",
+    "Advertising",
+    "Healthcare",
+    "Agriculture",
+    "Media",
+    "Other"
+   ]
+  }
+ },
+ "topics": [
+  {
+   "name": "Kids and safety",
+   "color": "pink"
+  },
+  {
+   "name": "Prices",
+   "color": "yellow"
+  },
+  {
+   "name": "Privacy and surveillance",
+   "color": "purple"
+  },
+  {
+   "name": "Competition",
+   "color": "blue"
+  },
+  {
+   "name": "Workers",
+   "color": "green"
+  }
+ ],
+ "articles": [
+  {
+   "id": 1,
+   "date": "2026-08-26",
+   "company": "Meta",
+   "topic": "Kids and safety",
+   "type": "Government and court action",
+   "title": "Meta settles child safety case for $17B",
+   "summary": [
+    "A closer look at child safety, platform accountability, and the legal response.",
+    "Read the source reporting for the context behind this case."
+   ],
+   "source": "NPR",
+   "url": "#"
+  },
+  {
+   "id": 2,
+   "date": "2026-08-24",
+   "company": "Amazon",
+   "topic": "Prices",
+   "type": "Business practices",
+   "title": "Amazon raises seller fees for third year",
+   "summary": [
+    "Explore how marketplace fees shape the choices facing independent sellers.",
+    "Follow the reporting on the costs of doing business on Amazon."
+   ],
+   "source": "NPR",
+   "url": "#"
+  },
+  {
+   "id": 3,
+   "date": "2026-08-21",
+   "company": "Amazon",
+   "topic": "Privacy and surveillance",
+   "type": "Business practices",
+   "title": "Ring shared doorbell footage with police",
+   "summary": [
+    "Who has access to the footage recorded outside your front door?",
+    "Explore the reporting on Ring, police access, and the boundaries of privacy."
+   ],
+   "source": "NPR",
+   "url": "#"
+  },
+  {
+   "id": 4,
+   "date": "2026-08-19",
+   "company": "Google",
+   "topic": "Competition",
+   "type": "Government and court action",
+   "title": "Google ad tech ruling appealed",
+   "summary": [
+    "Follow the legal debate over competition in digital advertising.",
+    "The source reporting examines the ruling and the questions at stake on appeal."
+   ],
+   "source": "NPR",
+   "url": "#"
+  },
+  {
+   "id": 5,
+   "date": "2026-08-17",
+   "company": "Apple",
+   "topic": "Competition",
+   "type": "Government and court action",
+   "title": "Apple App Store fees challenged by developers",
+   "summary": [
+    "App Store fees sit at the center of a debate over access and competition.",
+    "Read about the developers' challenge and the rules shaping app distribution."
+   ],
+   "source": "NPR",
+   "url": "#"
+  },
+  {
+   "id": 6,
+   "date": "2026-08-14",
+   "company": "Microsoft",
+   "topic": "Competition",
+   "type": "Government and court action",
+   "title": "Microsoft cloud licensing draws EU complaint",
+   "summary": [
+    "Explore the competition questions surrounding cloud software licensing.",
+    "Read the source reporting on the complaint and its implications for customers."
+   ],
+   "source": "NPR",
+   "url": "#"
+  },
+  {
+   "id": 7,
+   "date": "2026-08-12",
+   "company": "Amazon",
+   "topic": "Competition",
+   "type": "Government and court action",
+   "title": "Sample headline for Amazon article 1",
+   "summary": [
+    "Replace this summary with a one or two sentence description of the article.",
+    "Each article links out to the original reporting."
+   ],
+   "source": "Source name",
+   "url": "#"
+  },
+  {
+   "id": 8,
+   "date": "2026-08-10",
+   "company": "Apple",
+   "topic": "Prices",
+   "type": "Business practices",
+   "title": "Sample headline for Apple article 1",
+   "summary": [
+    "Replace this summary with a one or two sentence description of the article.",
+    "Each article links out to the original reporting."
+   ],
+   "source": "Source name",
+   "url": "#"
+  },
+  {
+   "id": 9,
+   "date": "2026-08-08",
+   "company": "Google",
+   "topic": "Privacy and surveillance",
+   "type": "Government and court action",
+   "title": "Sample headline for Google article 1",
+   "summary": [
+    "Replace this summary with a one or two sentence description of the article.",
+    "Each article links out to the original reporting."
+   ],
+   "source": "Source name",
+   "url": "#"
+  },
+  {
+   "id": 10,
+   "date": "2026-08-06",
+   "company": "Meta",
+   "topic": "Kids and safety",
+   "type": "Business practices",
+   "title": "Sample headline for Meta article 1",
+   "summary": [
+    "Replace this summary with a one or two sentence description of the article.",
+    "Each article links out to the original reporting."
+   ],
+   "source": "Source name",
+   "url": "#"
+  },
+  {
+   "id": 11,
+   "date": "2026-08-04",
+   "company": "Microsoft",
+   "topic": "Workers",
+   "type": "Government and court action",
+   "title": "Sample headline for Microsoft article 1",
+   "summary": [
+    "Replace this summary with a one or two sentence description of the article.",
+    "Each article links out to the original reporting."
+   ],
+   "source": "Source name",
+   "url": "#"
+  },
+  {
+   "id": 12,
+   "date": "2026-08-02",
+   "company": "Amazon",
+   "topic": "Competition",
+   "type": "Business practices",
+   "title": "Sample headline for Amazon article 2",
+   "summary": [
+    "Replace this summary with a one or two sentence description of the article.",
+    "Each article links out to the original reporting."
+   ],
+   "source": "Source name",
+   "url": "#"
+  },
+  {
+   "id": 13,
+   "date": "2026-07-31",
+   "company": "Apple",
+   "topic": "Prices",
+   "type": "Government and court action",
+   "title": "Sample headline for Apple article 2",
+   "summary": [
+    "Replace this summary with a one or two sentence description of the article.",
+    "Each article links out to the original reporting."
+   ],
+   "source": "Source name",
+   "url": "#"
+  },
+  {
+   "id": 14,
+   "date": "2026-07-29",
+   "company": "Google",
+   "topic": "Privacy and surveillance",
+   "type": "Business practices",
+   "title": "Sample headline for Google article 2",
+   "summary": [
+    "Replace this summary with a one or two sentence description of the article.",
+    "Each article links out to the original reporting."
+   ],
+   "source": "Source name",
+   "url": "#"
+  },
+  {
+   "id": 15,
+   "date": "2026-07-27",
+   "company": "Meta",
+   "topic": "Kids and safety",
+   "type": "Government and court action",
+   "title": "Sample headline for Meta article 2",
+   "summary": [
+    "Replace this summary with a one or two sentence description of the article.",
+    "Each article links out to the original reporting."
+   ],
+   "source": "Source name",
+   "url": "#"
+  },
+  {
+   "id": 16,
+   "date": "2026-07-25",
+   "company": "Microsoft",
+   "topic": "Workers",
+   "type": "Business practices",
+   "title": "Sample headline for Microsoft article 2",
+   "summary": [
+    "Replace this summary with a one or two sentence description of the article.",
+    "Each article links out to the original reporting."
+   ],
+   "source": "Source name",
+   "url": "#"
+  },
+  {
+   "id": 17,
+   "date": "2026-07-23",
+   "company": "Amazon",
+   "topic": "Competition",
+   "type": "Government and court action",
+   "title": "Sample headline for Amazon article 3",
+   "summary": [
+    "Replace this summary with a one or two sentence description of the article.",
+    "Each article links out to the original reporting."
+   ],
+   "source": "Source name",
+   "url": "#"
+  },
+  {
+   "id": 18,
+   "date": "2026-07-21",
+   "company": "Apple",
+   "topic": "Prices",
+   "type": "Business practices",
+   "title": "Sample headline for Apple article 3",
+   "summary": [
+    "Replace this summary with a one or two sentence description of the article.",
+    "Each article links out to the original reporting."
+   ],
+   "source": "Source name",
+   "url": "#"
+  },
+  {
+   "id": 19,
+   "date": "2026-07-19",
+   "company": "Google",
+   "topic": "Privacy and surveillance",
+   "type": "Government and court action",
+   "title": "Sample headline for Google article 3",
+   "summary": [
+    "Replace this summary with a one or two sentence description of the article.",
+    "Each article links out to the original reporting."
+   ],
+   "source": "Source name",
+   "url": "#"
+  },
+  {
+   "id": 20,
+   "date": "2026-07-17",
+   "company": "Meta",
+   "topic": "Kids and safety",
+   "type": "Business practices",
+   "title": "Sample headline for Meta article 3",
+   "summary": [
+    "Replace this summary with a one or two sentence description of the article.",
+    "Each article links out to the original reporting."
+   ],
+   "source": "Source name",
+   "url": "#"
+  },
+  {
+   "id": 21,
+   "date": "2026-07-15",
+   "company": "Amazon",
+   "topic": "Workers",
+   "type": "Government and court action",
+   "title": "Sample headline for Amazon article 4",
+   "summary": [
+    "Replace this summary with a one or two sentence description of the article.",
+    "Each article links out to the original reporting."
+   ],
+   "source": "Source name",
+   "url": "#"
+  },
+  {
+   "id": 22,
+   "date": "2026-07-13",
+   "company": "Apple",
+   "topic": "Competition",
+   "type": "Business practices",
+   "title": "Sample headline for Apple article 4",
+   "summary": [
+    "Replace this summary with a one or two sentence description of the article.",
+    "Each article links out to the original reporting."
+   ],
+   "source": "Source name",
+   "url": "#"
+  },
+  {
+   "id": 23,
+   "date": "2026-07-11",
+   "company": "Google",
+   "topic": "Prices",
+   "type": "Government and court action",
+   "title": "Sample headline for Google article 4",
+   "summary": [
+    "Replace this summary with a one or two sentence description of the article.",
+    "Each article links out to the original reporting."
+   ],
+   "source": "Source name",
+   "url": "#"
+  },
+  {
+   "id": 24,
+   "date": "2026-07-09",
+   "company": "Meta",
+   "topic": "Privacy and surveillance",
+   "type": "Business practices",
+   "title": "Sample headline for Meta article 4",
+   "summary": [
+    "Replace this summary with a one or two sentence description of the article.",
+    "Each article links out to the original reporting."
+   ],
+   "source": "Source name",
+   "url": "#"
+  },
+  {
+   "id": 25,
+   "date": "2026-07-07",
+   "company": "Amazon",
+   "topic": "Kids and safety",
+   "type": "Government and court action",
+   "title": "Sample headline for Amazon article 5",
+   "summary": [
+    "Replace this summary with a one or two sentence description of the article.",
+    "Each article links out to the original reporting."
+   ],
+   "source": "Source name",
+   "url": "#"
+  },
+  {
+   "id": 26,
+   "date": "2026-07-05",
+   "company": "Apple",
+   "topic": "Workers",
+   "type": "Business practices",
+   "title": "Sample headline for Apple article 5",
+   "summary": [
+    "Replace this summary with a one or two sentence description of the article.",
+    "Each article links out to the original reporting."
+   ],
+   "source": "Source name",
+   "url": "#"
+  },
+  {
+   "id": 27,
+   "date": "2026-07-03",
+   "company": "Google",
+   "topic": "Competition",
+   "type": "Government and court action",
+   "title": "Sample headline for Google article 5",
+   "summary": [
+    "Replace this summary with a one or two sentence description of the article.",
+    "Each article links out to the original reporting."
+   ],
+   "source": "Source name",
+   "url": "#"
+  },
+  {
+   "id": 28,
+   "date": "2026-07-01",
+   "company": "Amazon",
+   "topic": "Prices",
+   "type": "Business practices",
+   "title": "Sample headline for Amazon article 6",
+   "summary": [
+    "Replace this summary with a one or two sentence description of the article.",
+    "Each article links out to the original reporting."
+   ],
+   "source": "Source name",
+   "url": "#"
+  },
+  {
+   "id": 29,
+   "date": "2026-06-29",
+   "company": "Google",
+   "topic": "Privacy and surveillance",
+   "type": "Government and court action",
+   "title": "Sample headline for Google article 6",
+   "summary": [
+    "Replace this summary with a one or two sentence description of the article.",
+    "Each article links out to the original reporting."
+   ],
+   "source": "Source name",
+   "url": "#"
+  },
+  {
+   "id": 30,
+   "date": "2026-06-27",
+   "company": "Amazon",
+   "topic": "Kids and safety",
+   "type": "Business practices",
+   "title": "Sample headline for Amazon article 7",
+   "summary": [
+    "Replace this summary with a one or two sentence description of the article.",
+    "Each article links out to the original reporting."
+   ],
+   "source": "Source name",
+   "url": "#"
+  }
+ ]
+}

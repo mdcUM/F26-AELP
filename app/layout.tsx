@@ -3,6 +3,11 @@ import { Geist } from "next/font/google";
 import { ThemeProvider } from "next-themes";
 import "./globals.css";
 
+import { Public_Sans, Lora } from "next/font/google"
+
+const publicSans = Public_Sans({ subsets: ["latin"], weight: ["800", "900"], variable: "--font-public-sans" })
+const lora = Lora({ subsets: ["latin"], style: ["italic"], weight: ["400"], variable: "--font-lora" })
+
 const defaultUrl = process.env.VERCEL_URL
   ? `https://${process.env.VERCEL_URL}`
   : "http://localhost:3000";
@@ -26,8 +31,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={`${geistSans.className} antialiased`}>
-        <ThemeProvider
+      <body className={`${geistSans.className} ${publicSans.variable} ${lora.variable} antialiased`} suppressHydrationWarning>        <ThemeProvider
           attribute="class"
           defaultTheme="system"
           enableSystem
