@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
 export async function ReviewList({ status, selectedId, page = 1}: { status: string ; selectedId?: string; page: number}) {
@@ -6,6 +7,10 @@ export async function ReviewList({ status, selectedId, page = 1}: { status: stri
   const PAGE_SIZE = 20;
   const from = (page - 1) * PAGE_SIZE;
   const to = from + PAGE_SIZE - 1;
+
+  if (page < 1) {
+    redirect(`/admin/review?status=${status}`);
+  }
 
   let query = supabase
   .from("submissions")
@@ -19,6 +24,10 @@ export async function ReviewList({ status, selectedId, page = 1}: { status: stri
   .range(from, to);
 
   const totalPages = Math.ceil((count ?? 0) / PAGE_SIZE);
+
+  if (error && error.code === "PGRST103") {
+    redirect(`/admin/review?status=${status}`);
+  }
 
   if (error) return <p>Error: {error.message}</p>;
   if (submissions.length === 0) return (
