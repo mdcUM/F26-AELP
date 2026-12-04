@@ -19,7 +19,11 @@ export const companies: Company[] = [
   {
     id: 3,
     company_name: "Meta",
-    industry_types: ["social media", "artificial intelligence", "virtual reality"],
+    industry_types: [
+      "social media",
+      "artificial intelligence",
+      "virtual reality",
+    ],
     summary:
       "Meta is a technology company that builds social media and communication platforms, including Facebook, Instagram, WhatsApp, and Messenger. Formerly known as Facebook, it rebranded in 2021 to reflect its investments in virtual reality, augmented reality, and artificial intelligence.",
     tags: ["monopoly", "mergers", "data privacy", "FTC", "consumers"],
@@ -38,7 +42,8 @@ export const articles: Article[] = [
   {
     id: 2,
     company_id: 2,
-    title: "Amazon's rising seller fees squeeze small businesses on its marketplace",
+    title:
+      "Amazon's rising seller fees squeeze small businesses on its marketplace",
     source_link: "https://example.com/amazon-seller-fees",
     published_at: "2026-07-14",
     tags: ["self-preferencing", "small business"],
@@ -55,7 +60,8 @@ export const articles: Article[] = [
   {
     id: 4,
     company_id: 3,
-    title: "Court weighs whether Meta's Instagram and WhatsApp deals broke antitrust law",
+    title:
+      "Court weighs whether Meta's Instagram and WhatsApp deals broke antitrust law",
     source_link: "https://example.com/meta-instagram-whatsapp",
     published_at: "2026-10-30",
     tags: ["mergers", "FTC", "lawsuit"],
@@ -85,32 +91,64 @@ export const companyFilters = [
   { value: "google", label: "Google", count: 7 },
   { value: "meta", label: "Meta", count: 5 },
   { value: "microsoft", label: "Microsoft", count: 3 },
-]
+];
 
 export const companyCards = [
-  { slug: "amazon", name: "Amazon", also: "Ring, Whole Foods, One Medical", articles: 9,
+  {
+    slug: "amazon",
+    name: "Amazon",
+    also: "Ring, Whole Foods, One Medical",
+    articles: 9,
     tags: ["Prices", "Privacy and surveillance", "Workers"],
-    latest: "Amazon raises seller fees for third year" },
-  { slug: "apple", name: "Apple", also: "App Store, iCloud, Apple Pay", articles: 6,
+    latest: "Amazon raises seller fees for third year",
+  },
+  {
+    slug: "apple",
+    name: "Apple",
+    also: "App Store, iCloud, Apple Pay",
+    articles: 6,
     tags: ["Competition", "Privacy and surveillance"],
-    latest: "Apple App Store fees challenged by developers" },
-  { slug: "google", name: "Google", also: "YouTube, Android, DoubleClick", articles: 7,
+    latest: "Apple App Store fees challenged by developers",
+  },
+  {
+    slug: "google",
+    name: "Google",
+    also: "YouTube, Android, DoubleClick",
+    articles: 7,
     tags: ["Competition", "Privacy and surveillance"],
-    latest: "Google ad tech ruling appealed" },
-  { slug: "meta", name: "Meta", also: "Facebook, Instagram, WhatsApp", articles: 5,
+    latest: "Google ad tech ruling appealed",
+  },
+  {
+    slug: "meta",
+    name: "Meta",
+    also: "Facebook, Instagram, WhatsApp",
+    articles: 5,
     tags: ["Kids and safety", "Privacy and surveillance"],
-    latest: "Meta settles child safety case for $17B" },
-  { slug: "microsoft", name: "Microsoft", also: "Azure, LinkedIn, Xbox", articles: 3,
+    latest: "Meta settles child safety case for $17B",
+  },
+  {
+    slug: "microsoft",
+    name: "Microsoft",
+    also: "Azure, LinkedIn, Xbox",
+    articles: 3,
     tags: ["Competition", "Workers"],
-    latest: "Microsoft cloud licensing draws EU complaint" },  
-]
+    latest: "Microsoft cloud licensing draws EU complaint",
+  },
+];
 
-export type CompanyCardData = (typeof companyCards)[number]
+export type CompanyCardData = (typeof companyCards)[number];
 
 export const tagStyles: Record<string, string> = {
-  "Prices": "bg-amber-100 text-amber-900 [&>i]:bg-amber-500",
-  "Privacy and surveillance": "bg-purple-100 text-purple-900 [&>i]:bg-purple-500",
-  "Workers": "bg-emerald-100 text-emerald-900 [&>i]:bg-emerald-500",
-  "Competition": "bg-blue-100 text-blue-900 [&>i]:bg-blue-500",
+  Prices: "bg-amber-100 text-amber-900 [&>i]:bg-amber-500",
+  "Privacy and surveillance":
+    "bg-purple-100 text-purple-900 [&>i]:bg-purple-500",
+  Workers: "bg-emerald-100 text-emerald-900 [&>i]:bg-emerald-500",
+  Competition: "bg-blue-100 text-blue-900 [&>i]:bg-blue-500",
   "Kids and safety": "bg-pink-100 text-pink-900 [&>i]:bg-pink-500",
-}
+};
+
+import articleJson from "./articles.json";
+
+export const articleFeed = articleJson.articles;
+export const articleTopics = articleJson.topics;
+export const articleSettings = articleJson.settings;

@@ -4,18 +4,21 @@ import { ReviewList } from "@/components/admin/review/review-list";
 import { ReviewDetails } from "@/components/admin/review/review-details";
 import { createClient } from "@/lib/supabase/server";
 
-type Props = { searchParams: Promise<{ status?: string ; id?: string}> };
+type Props = { searchParams: Promise<{ status?: string ; id?: string; page?: string}> };
 
 export default function ReviewPage({ searchParams }: Props) {
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="text-2xl font-bold">Review queue</h1>
+      <div className="-mx-8 -mt-8 bg-[#141A2E] px-6 pt-5">
+        <h1 className="text-2xl font-extrabold uppercase tracking-wide text-white">
+          Review queue
+        </h1>
+        <Suspense fallback={<ReviewTabs current="" />}>
+          <TabsWithStatus searchParams={searchParams} />
+        </Suspense>
+      </div>
 
-      <Suspense fallback={<ReviewTabs current="" />}>
-        <TabsWithStatus searchParams={searchParams} />
-      </Suspense>
-
-      <div className="grid gap-6 grid-cols-[320px_1fr]">
+      <div className="grid gap-6 grid-cols-[380px_1fr]">
         <Suspense fallback={<p>Loading…</p>}>
           <ListWithStatus searchParams={searchParams} />
         </Suspense>
@@ -55,8 +58,8 @@ async function TabsWithStatus({ searchParams }: Props) {
 }
 
 async function ListWithStatus({ searchParams }: Props) {
-  const { status = "new" , id} = await searchParams;
-  return <ReviewList status={status} selectedId={id}/>;
+  const { status = "new", id, page = "1" } = await searchParams;
+  return <ReviewList status={status} selectedId={id} page={Number(page)} />;
 }
 
 async function DetailWithId({ searchParams }: Props) {
