@@ -1,6 +1,8 @@
+import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { EntriesHeader } from "@/components/admin/entries/entries-header";
 import { EntriesFilters } from "@/components/admin/entries/entries-filters";
+import { entriesHref } from "@/components/admin/entries/entries-href";
 import { EntriesTable } from "@/components/admin/entries/entries-table";
 import { EntriesPagination } from "@/components/admin/entries/entries-pagination";
 import {
@@ -8,12 +10,19 @@ import {
   listCompanyOptions,
   listEntries,
   listTags,
+  parseSorts,
 } from "@/lib/entries/queries";
 
-type SearchParams = { q?: string; status?: string; company?: string; tag?: string; page?: string };
+type SearchParams = {
+  q?: string;
+  status?: string;
+  company?: string;
+  tag?: string;
+  page?: string;
+  sort?: string;
+};
 type Props = { searchParams: Promise<SearchParams> };
 
-// Entries overview: header, search/filters, table, pagination.
 export default function EntriesPage({ searchParams }: Props) {
   return (
     <Suspense fallback={<EntriesSkeleton />}>
@@ -25,27 +34,26 @@ export default function EntriesPage({ searchParams }: Props) {
 async function EntriesContent({ searchParams }: Props) {
   const params = await searchParams;
   const page = Math.max(1, Number(params.page) || 1);
+  const sorts = parseSorts(params.sort);
 
   const [{ rows, total }, companies, tags] = await Promise.all([
-    listEntries({ ...params, page }),
+    listEntries({ ...params, page, sorts }),
     listCompanyOptions(),
     listTags(),
   ]);
+
+  if (rows.length === 0 && total > 0) redirect(entriesHref(params, { page: undefined }));
+
   const filtered = Boolean(params.q || params.status || params.company || params.tag);
 
   return (
     <div className="flex flex-col gap-6">
       <EntriesHeader total={total} />
-      <div className="rounded-lg border bg-card">
-        <EntriesFilters companies={companies} tags={tags} />
-        <EntriesTable entries={rows} filtered={filtered} />
-        <EntriesPagination
-          page={page}
-          pageSize={ENTRIES_PAGE_SIZE}
-          total={total}
-          params={params}
-        />
+      <EntriesFilters companies={companies} tags={tags} />
+      <div className="overflow-hidden rounded-xl border bg-card">
+        <EntriesTable entries={rows} filtered={filtered} sorts={sorts} params={params} />
       </div>
+      <EntriesPagination page={page} pageSize={ENTRIES_PAGE_SIZE} total={total} params={params} />
     </div>
   );
 }
@@ -54,7 +62,7 @@ function EntriesSkeleton() {
   return (
     <div className="flex flex-col gap-6">
       <EntriesHeader />
-      <div className="rounded-lg border bg-card p-6 text-sm text-muted-foreground">
+      <div className="rounded-xl border bg-card p-6 text-sm text-muted-foreground">
         Loading entries...
       </div>
     </div>

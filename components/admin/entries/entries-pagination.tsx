@@ -1,63 +1,50 @@
 import Link from "next/link";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
+import { entriesHref, type EntriesParams } from "@/components/admin/entries/entries-href";
 
-export function EntriesPagination({
-  page = 1,
-  pageSize = 20,
-  total = 0,
-  params = {},
-}: {
-  page?: number;
-  pageSize?: number;
-  total?: number;
-  params?: Record<string, string | undefined>;
-}) {
-  if (total === 0) return null;
+type Props = {
+  page: number;
+  pageSize: number;
+  total: number;
+  params: EntriesParams;
+};
 
+export function EntriesPagination({ page, pageSize, total, params }: Props) {
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
-  const first = (page - 1) * pageSize + 1;
-  const last = Math.min(page * pageSize, total);
-
-  // Keep the current search and filters when changing page.
-  function hrefFor(p: number) {
-    const qs = new URLSearchParams();
-    for (const [k, v] of Object.entries(params)) if (v && k !== "page") qs.set(k, v);
-    if (p > 1) qs.set("page", String(p));
-    const s = qs.toString();
-    return s ? `/admin/entries?${s}` : "/admin/entries";
-  }
-
-  const button = buttonVariants({ variant: "outline", size: "sm" });
-  const disabled = `${button} pointer-events-none opacity-50`;
+  const href = (p: number) => entriesHref(params, { page: p > 1 ? String(p) : undefined });
 
   return (
-    <div className="flex items-center justify-between gap-4 border-t px-4 py-4 text-sm">
+    <nav aria-label="Pagination" className="flex items-center justify-between gap-4 text-sm">
       <p className="text-muted-foreground">
-        {first > total ? "No entries on this page" : `Showing ${first}–${last} of ${total} entries`}
+        Page {page} of {totalPages}
       </p>
-      <div className="flex items-center gap-3">
-        {page > 1 ? (
-          <Link href={hrefFor(page - 1)} className={button}>
-            Previous
-          </Link>
-        ) : (
-          <span className={disabled} aria-disabled>
-            Previous
-          </span>
-        )}
-        <span className="text-muted-foreground">
-          Page {page} of {totalPages}
-        </span>
-        {page < totalPages ? (
-          <Link href={hrefFor(page + 1)} className={button}>
-            Next
-          </Link>
-        ) : (
-          <span className={disabled} aria-disabled>
-            Next
-          </span>
-        )}
+      <div className="flex items-center gap-2">
+        <PageLink href={page > 1 ? href(page - 1) : null}>
+          <ChevronLeft />
+          Previous
+        </PageLink>
+        <PageLink href={page < totalPages ? href(page + 1) : null}>
+          Next
+          <ChevronRight />
+        </PageLink>
       </div>
-    </div>
+    </nav>
+  );
+}
+
+function PageLink({ href, children }: { href: string | null; children: React.ReactNode }) {
+  const className = buttonVariants({ variant: "outline" });
+  if (!href) {
+    return (
+      <span className={`${className} pointer-events-none opacity-50`} aria-disabled>
+        {children}
+      </span>
+    );
+  }
+  return (
+    <Link href={href} className={className}>
+      {children}
+    </Link>
   );
 }

@@ -45,12 +45,39 @@ export async function listTags(): Promise<Tag[]> {
 
 export const ENTRIES_PAGE_SIZE = 20;
 
+export type EntrySortColumn = "date" | "headline" | "company";
+export type SortDir = "asc" | "desc";
+export type EntrySort = { column: EntrySortColumn; dir: SortDir };
+
+const SORT_COLUMNS: EntrySortColumn[] = ["date", "headline", "company"];
+export const DEFAULT_SORTS: EntrySort[] = [{ column: "date", dir: "desc" }];
+
+export function parseSorts(param?: string): EntrySort[] {
+  const sorts: EntrySort[] = [];
+  for (const part of param?.split(",") ?? []) {
+    const [column, dir] = part.split(":");
+    if (
+      SORT_COLUMNS.includes(column as EntrySortColumn) &&
+      (dir === "asc" || dir === "desc") &&
+      !sorts.some((s) => s.column === column)
+    ) {
+      sorts.push({ column: column as EntrySortColumn, dir });
+    }
+  }
+  return sorts.length > 0 ? sorts : DEFAULT_SORTS;
+}
+
+export function formatSorts(sorts: EntrySort[]) {
+  return sorts.map((s) => `${s.column}:${s.dir}`).join(",");
+}
+
 export type EntryListFilters = {
   q?: string;
   status?: string;
   company?: string;
   tag?: string;
   page?: number;
+  sorts?: EntrySort[];
 };
 
 export type EntryListRow = {
@@ -95,8 +122,15 @@ export async function listEntries(
     query = query.in("id", tagged.map((t) => t.article_id));
   }
 
+  const sortColumns = { date: "date", headline: "headline", company: "companies(name)" };
+  for (const sort of filters.sorts ?? DEFAULT_SORTS) {
+    query = query.order(sortColumns[sort.column], {
+      ascending: sort.dir === "asc",
+      nullsFirst: false,
+    });
+  }
+
   const { data, error, count } = await query
-    .order("date", { ascending: false, nullsFirst: false })
     .order("id", { ascending: false })
     .range(from, from + ENTRIES_PAGE_SIZE - 1);
 
