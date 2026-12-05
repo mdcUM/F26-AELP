@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowDown, ArrowUp, ArrowUpDown, Pencil } from "lucide-react";
+import { Pencil } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { StatusBadge } from "@/components/admin/entries/status-badge";
 import { entriesHref, type EntriesParams } from "@/components/admin/entries/entries-href";
@@ -161,10 +161,8 @@ function SortHeader({
   sorts: EntrySort[];
   params: EntriesParams;
 }) {
-  const index = sorts.findIndex((s) => s.column === column);
-  const active = sorts[index];
+  const active = sorts.find((s) => s.column === column);
   const next = nextSorts(sorts, column, Boolean(params.sort));
-  const Icon = !active ? ArrowUpDown : active.dir === "asc" ? ArrowUp : ArrowDown;
 
   return (
     <th
@@ -180,13 +178,32 @@ function SortHeader({
         className={`inline-flex items-center gap-1 hover:text-foreground ${active ? "text-foreground" : ""}`}
       >
         {label}
-        <Icon className={`size-3.5 ${active ? "" : "opacity-40"}`} />
-        {active && sorts.length > 1 && (
-          <span className="flex size-4 items-center justify-center rounded-full bg-foreground text-[10px] text-background">
-            {index + 1}
-          </span>
-        )}
+        <SortIcon dir={active?.dir} />
       </Link>
     </th>
+  );
+}
+
+function SortIcon({ dir }: { dir?: SortDir }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden
+      className="size-3.5"
+    >
+      <g className={dir === "asc" ? "text-foreground" : "opacity-30"}>
+        <path d="m3 8 4-4 4 4" />
+        <path d="M7 4v16" />
+      </g>
+      <g className={dir === "desc" ? "text-foreground" : "opacity-30"}>
+        <path d="m21 16-4 4-4-4" />
+        <path d="M17 20V4" />
+      </g>
+    </svg>
   );
 }
