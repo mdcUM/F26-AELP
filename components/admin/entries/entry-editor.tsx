@@ -66,20 +66,22 @@ export function EntryEditor({
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <p className="text-sm text-muted-foreground">
+      <div className="flex flex-col gap-3">
+        <p className="text-xs text-muted-foreground">
           <Link href="/admin/entries" className="hover:text-foreground hover:underline">
             Entries
           </Link>{" "}
           / {title}
         </p>
         <div className="flex items-start justify-between gap-4">
-          <h1 className="text-2xl font-bold">{title}</h1>
+          <h1 className="min-w-0 text-3xl font-semibold tracking-tight [overflow-wrap:anywhere]">
+            {title}
+          </h1>
           <StatusBadge status={status} />
         </div>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
+      <div className="grid items-start gap-6 lg:grid-cols-[1fr_300px]">
         <div className="flex flex-col gap-6">
           <EntryDetailsForm entry={entry} errors={errors} onChange={update} />
           <EntryCompaniesIssues
