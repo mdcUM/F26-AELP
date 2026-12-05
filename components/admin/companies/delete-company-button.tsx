@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
+import { Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { deleteCompany } from "@/app/admin/companies/actions";
@@ -31,8 +32,15 @@ export function DeleteCompanyButton({ id, name }: { id: number; name: string }) 
 
   if (!confirming) {
     return (
-      <Button size="sm" variant="outline" onClick={() => setConfirming(true)}>
-        Delete
+      <Button
+        size="icon"
+        variant="ghost"
+        aria-label={`Delete ${name}`}
+        title="Delete"
+        className="text-[#c41f2c] hover:bg-red-50 hover:text-[#a51a25]"
+        onClick={() => setConfirming(true)}
+      >
+        <Trash2 />
       </Button>
     );
   }
