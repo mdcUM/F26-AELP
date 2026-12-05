@@ -37,6 +37,7 @@ export default function AdminLayout({
           <Link href="/admin/review">Review queue</Link>
           <Link href="/admin/entries">Entries</Link>
           <Link href="/admin/companies">Companies</Link>
+          <Link href="/admin/tags">Tags</Link>
         </aside>
         <main className="flex-1 p-8">{children}</main>
         <Toaster />
