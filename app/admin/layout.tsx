@@ -1,46 +1,44 @@
+import Image from "next/image";
 import Link from "next/link";
-import { hasEnvVars } from "@/lib/utils";
 import { Suspense } from "react";
-import { DeployButton } from "@/components/deploy-button";
+import { AdminSidebar } from "@/components/admin/admin-sidebar";
+import { UserMenu } from "@/components/admin/user-menu";
 import { EnvVarWarning } from "@/components/env-var-warning";
-import { AuthButton } from "@/components/auth-button";
 import { Toaster } from "@/components/ui/sonner";
+import { displayName, getAdminUser } from "@/lib/admin/current-user";
+import { hasEnvVars } from "@/lib/utils";
 
-export default function AdminLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+async function AdminUserMenu() {
+  const user = await getAdminUser();
+  if (!user) return null;
+  return <UserMenu name={displayName(user)} email={user.email} avatarUrl={user.avatarUrl} />;
+}
+
+export default function AdminLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex min-h-screen flex-col">
-
-
-      <nav className="w-full flex justify-center border-b border-b-foreground/10 h-16">
-        <div className="w-full max-w-5xl flex justify-between items-center p-3 px-5 text-sm">
-          <div className="flex gap-5 items-center font-semibold">
-            <Link href={"/admin"}>Admin page navbar</Link>
-          </div>
-          {!hasEnvVars ? (
-            <EnvVarWarning />
-          ) : (
-            <Suspense>
-              <AuthButton />
-            </Suspense>
-          )}
+    <div className="min-h-screen bg-muted/40">
+      <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 bg-card px-6">
+        <div className="flex items-center gap-3">
+          <Link href="/" aria-label="American Economic Liberties Project public site">
+            <Image src="/aelp-logo.png" alt="" width={46} height={40} priority />
+          </Link>
+          <span className="border-l pl-3 text-sm font-semibold">Admin</span>
         </div>
-      </nav>
-        
-      <div className="flex flex-1">
-        <aside className="w-56 border-r p-4 flex flex-col gap-2">
-          <p className="font-bold mb-4">AELP admin side</p>
-          <Link href="/admin">Home</Link>
-          <Link href="/admin/review">Review queue</Link>
-          <Link href="/admin/entries">Entries</Link>
-          <Link href="/admin/companies">Companies</Link>
-        </aside>
-        <main className="flex-1 p-8">{children}</main>
-        <Toaster />
+
+        {!hasEnvVars ? (
+          <EnvVarWarning />
+        ) : (
+          <Suspense fallback={<div className="size-8 rounded-full bg-muted" />}>
+            <AdminUserMenu />
+          </Suspense>
+        )}
+      </header>
+
+      <div className="flex">
+        <AdminSidebar />
+        <main className="min-w-0 flex-1 p-8">{children}</main>
       </div>
+      <Toaster />
     </div>
   );
 }
