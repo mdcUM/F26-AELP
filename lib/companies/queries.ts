@@ -28,12 +28,11 @@ export function formatCompanySorts(sorts: CompanySort[]) {
   return sorts.map((s) => `${s.column}:${s.dir}`).join(",");
 }
 
-export type ProfileField = "summary" | "aelp_publications" | "ways_to_act";
+export type ProfileField = "summary" | "aelp_publications";
 
 export const PROFILE_FIELD_LABELS: Record<ProfileField, string> = {
-  summary: "Summary",
+  summary: "Intro",
   aelp_publications: "AELP publications",
-  ways_to_act: "Ways to act",
 };
 
 export type CompanyListRow = {
@@ -73,7 +72,7 @@ export async function listCompanies({
 
   let query = supabase
     .from("companies")
-    .select("id, name, summary, aelp_publications, ways_to_act, created_at, articles(count)");
+    .select("id, name, summary, aelp_publications, created_at, articles(count)");
 
   const search = filters.q?.trim();
   if (search) query = query.ilike("name", `%${search}%`);
@@ -96,7 +95,6 @@ export async function listCompanies({
     name: string | null;
     summary: string | null;
     aelp_publications: string | null;
-    ways_to_act: string | null;
     created_at: string;
     articles: { count: number }[];
   };

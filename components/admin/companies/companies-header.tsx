@@ -13,7 +13,7 @@ export function CompaniesHeader({ total }: { total?: number }) {
         </h1>
         <p className="text-sm text-muted-foreground">
           Every company profile on the public site. Search to find one, then open it to edit its
-          summary, publications, and ways to act.
+          intro, publications, issue notes, and pinned entries.
         </p>
       </div>
       <Link
