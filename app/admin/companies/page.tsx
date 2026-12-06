@@ -1,41 +1,88 @@
-import { Suspense } from "react";
 import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { Suspense } from "react";
+import { CompaniesFilters } from "@/components/admin/companies/companies-filters";
+import { CompaniesHeader } from "@/components/admin/companies/companies-header";
+import { companiesHref } from "@/components/admin/companies/companies-href";
+import { CompaniesPagination } from "@/components/admin/companies/companies-pagination";
 import { CompaniesTable } from "@/components/admin/companies/companies-table";
-import Link from "next/link";
-import { buttonVariants } from "@/components/ui/button";
+import {
+  COMPANIES_PAGE_SIZE,
+  getMaxArticleCount,
+  listCompanies,
+  parseCompanySorts,
+  type CompanyFilters,
+} from "@/lib/companies/queries";
 
-async function CompaniesList() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) redirect("/auth/login");
+type SearchParams = {
+  q?: string;
+  page?: string;
+  sort?: string;
+  after?: string;
+  before?: string;
+  articlesMin?: string;
+  articlesMax?: string;
+  profile?: string;
+};
+type Props = { searchParams: Promise<SearchParams> };
 
-  const { data, error } = await supabase
-    .from("companies")
-    .select("id, name, summary, created_at")
-    .order("name", { ascending: true });
-
-  if (error) {
-    console.error("load companies failed", error.message);
-    return <p className="text-sm text-red-500">Could not load companies.</p>;
-  }
-  return <CompaniesTable companies={data ?? []} />;
+function isoDate(value?: string) {
+  return value && /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : undefined;
 }
 
-export default function AdminCompaniesPage() {
+function count(value?: string) {
+  const n = Number(value);
+  return value && Number.isInteger(n) && n >= 0 ? n : undefined;
+}
+
+export default function AdminCompaniesPage({ searchParams }: Props) {
+  return (
+    <Suspense fallback={<CompaniesSkeleton />}>
+      <CompaniesContent searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+async function CompaniesContent({ searchParams }: Props) {
+  const params = await searchParams;
+  const page = Math.max(1, Number(params.page) || 1);
+  const sorts = parseCompanySorts(params.sort);
+  const filters: CompanyFilters = {
+    q: params.q,
+    after: isoDate(params.after),
+    before: isoDate(params.before),
+    articlesMin: count(params.articlesMin),
+    articlesMax: count(params.articlesMax),
+    profile:
+      params.profile === "complete" || params.profile === "incomplete" ? params.profile : undefined,
+  };
+
+  const [{ rows, total }, maxArticles] = await Promise.all([
+    listCompanies({ filters, page, sorts }),
+    getMaxArticleCount(),
+  ]);
+  if (rows.length === 0 && total > 0) redirect(companiesHref(params, { page: undefined }));
+
+  const filtered = Object.values(filters).some((value) => value !== undefined && value !== "");
+
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold">Companies</h1>
-        <Link href="/admin/companies/new" className={buttonVariants({ size: "sm" })}>
-          Add company
-        </Link>
+      <CompaniesHeader total={total} />
+      <CompaniesFilters maxArticles={maxArticles} />
+      <div className="overflow-hidden rounded-xl border bg-card">
+        <CompaniesTable companies={rows} filtered={filtered} sorts={sorts} params={params} />
       </div>
-      <Suspense fallback={<p className="text-sm text-muted-foreground">Loading...</p>}>
-        <CompaniesList />
-      </Suspense>
+      <CompaniesPagination page={page} pageSize={COMPANIES_PAGE_SIZE} total={total} params={params} />
+    </div>
+  );
+}
+
+function CompaniesSkeleton() {
+  return (
+    <div className="flex flex-col gap-6">
+      <CompaniesHeader />
+      <div className="rounded-xl border bg-card p-6 text-sm text-muted-foreground">
+        Loading companies...
+      </div>
     </div>
   );
 }
