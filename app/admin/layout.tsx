@@ -5,6 +5,7 @@ import { DeployButton } from "@/components/deploy-button";
 import { EnvVarWarning } from "@/components/env-var-warning";
 import { AuthButton } from "@/components/auth-button";
 import { Toaster } from "@/components/ui/sonner";
+import { AdminNavLinks } from "@/components/admin/admin-nav-links";
 
 export default function AdminLayout({
   children,
@@ -34,9 +35,9 @@ export default function AdminLayout({
         <aside className="w-56 border-r p-4 flex flex-col gap-2">
           <p className="font-bold mb-4">AELP admin side</p>
           <Link href="/admin">Home</Link>
-          <Link href="/admin/review">Review queue</Link>
-          <Link href="/admin/entries">Entries</Link>
-          <Link href="/admin/companies">Companies</Link>
+          <Suspense>
+            <AdminNavLinks />
+          </Suspense>
         </aside>
         <main className="flex-1 p-8">{children}</main>
         <Toaster />
