@@ -37,7 +37,7 @@ export default function AdminLayout({
         
       <div className="flex flex-1">
         <aside className="w-40 border-r">
-          <aside className="w-56 border-r">
+          <aside className="w-40 border-r">
             <Suspense>
               <AdminNav />
             </Suspense>
