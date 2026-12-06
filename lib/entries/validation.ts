@@ -1,8 +1,6 @@
 import type { EntryInput, EntryStatus } from "@/lib/types";
 import { isValidUrl } from "@/lib/utils";
 
-export const SUMMARY_MAX = 320;
-
 export type EntryErrors = Partial<Record<keyof EntryInput, string>>;
 
 export function validateEntry(input: EntryInput, status: EntryStatus) {
@@ -11,11 +9,7 @@ export function validateEntry(input: EntryInput, status: EntryStatus) {
 
   if (!input.headline.trim()) errors.headline = "Add a headline.";
 
-  if (input.summary.length > SUMMARY_MAX) {
-    errors.summary = `Keep it to ${SUMMARY_MAX} characters or fewer.`;
-  } else if (publishing && !input.summary.trim()) {
-    errors.summary = "Add a short summary.";
-  }
+  if (publishing && !input.summary.trim()) errors.summary = "Add a summary.";
 
   const sourceLink = input.source_link.trim();
   if (sourceLink && !isValidUrl(sourceLink)) {
