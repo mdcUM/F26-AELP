@@ -1,7 +1,9 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { SiteNav } from "@/components/site_navigation";
-import { getArticlesForCompany, getCompanyBySlug } from "@/lib/company-utils";
+import { getArticlesForCompany, getCompanyById } from "@/lib/company-utils";
+
+import { Badge } from "@/components/ui/badge";
 
 function formatDate(iso: string | null) {
   if (!iso) return "";
@@ -13,12 +15,20 @@ function formatDate(iso: string | null) {
   });
 }
 
-async function CompanyContent({ params }: { params: Promise<{ slug: string }> }) {
-  const { slug } = await params;
-  const company = await getCompanyBySlug(slug);
+async function CompanyContent({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+
+  // check that id is number
+  if (isNaN(Number(id))) {
+    notFound();
+  }
+
+  const company = await getCompanyById(id);
   if (!company) notFound();
 
   const articles = await getArticlesForCompany(company.id);
+
+  const companyTags = [...new Set(articles.flatMap((a) => a.tags))];
 
   return (
     <>
@@ -57,14 +67,14 @@ async function CompanyContent({ params }: { params: Promise<{ slug: string }> })
             <span className="text-xs text-muted-foreground">{formatDate(a.date)}</span>
             <span className="font-medium">{a.headline}</span>
             {a.summary && <span className="text-sm text-muted-foreground">{a.summary}</span>}
-            {a.tags.length > 0 && (
-              <span className="flex flex-wrap gap-2">
-                {a.tags.map((tag) => (
-                  <span key={tag} className="rounded-full bg-muted px-2 py-0.5 text-xs">
+            {companyTags.length > 0 && (
+              <div className="flex flex-wrap gap-2">
+                {companyTags.map((tag) => (
+                  <Badge key={tag} variant="outline" className="px-3 py-1 text-xs font-normal">
                     {tag}
-                  </span>
+                  </Badge>
                 ))}
-              </span>
+              </div>
             )}
           </a>
         ))}
@@ -73,7 +83,7 @@ async function CompanyContent({ params }: { params: Promise<{ slug: string }> })
   );
 }
 
-export default function CompanyPage({ params }: { params: Promise<{ slug: string }> }) {
+export default function CompanyPage({ params }: { params: Promise<{ id: string }> }) {
   return (
     <main className="min-h-screen flex flex-col items-center">
       <SiteNav />
