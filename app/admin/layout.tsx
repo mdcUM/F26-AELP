@@ -5,6 +5,7 @@ import { DeployButton } from "@/components/deploy-button";
 import { EnvVarWarning } from "@/components/env-var-warning";
 import { AuthButton } from "@/components/auth-button";
 import { Toaster } from "@/components/ui/sonner";
+import { SiteLogo } from "@/components/site-logo";
 
 export default function AdminLayout({
   children,
@@ -15,9 +16,10 @@ export default function AdminLayout({
     <div className="flex min-h-screen flex-col">
 
 
-      <nav className="w-full flex justify-center border-b border-b-foreground/10 h-16">
-        <div className="w-full max-w-5xl flex justify-between items-center p-3 px-5 text-sm">
+      <nav className="w-full border-b border-b-foreground/10 h-16">
+        <div className="w-full h-full flex justify-between items-center px-4 text-sm">
           <div className="flex gap-5 items-center font-semibold">
+            <SiteLogo small />
             <Link href={"/admin"}>Admin page navbar</Link>
           </div>
           {!hasEnvVars ? (
