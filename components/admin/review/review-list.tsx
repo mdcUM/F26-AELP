@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 
 export async function ReviewList({ status, selectedId, page = 1}: { status: string ; selectedId?: string; page: number}) {
   const supabase = await createClient();
-  const PAGE_SIZE = 15;
+  const PAGE_SIZE = 10;
   const from = (page - 1) * PAGE_SIZE;
   const to = from + PAGE_SIZE - 1;
 
