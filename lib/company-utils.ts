@@ -1,13 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
 
-export function slugify(name: string) {
-  return name
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/(^-|-$)/g, "");
-}
-
 export type PublicCompany = {
   id: number;
   name: string | null;
@@ -26,13 +18,15 @@ export type PublicArticle = {
   tags: string[];
 };
 
-// There is no slug column, so match on the slug derived from the name
-export async function getCompanyBySlug(slug: string): Promise<PublicCompany | null> {
+// Retrieve a company by its id
+export async function getCompanyById(id: string): Promise<PublicCompany | null> {
   const supabase = await createClient();
   const { data } = await supabase
     .from("companies")
-    .select("id, name, summary, aelp_publications, ways_to_act");
-  return (data ?? []).find((c) => c.name && slugify(c.name) === slug) ?? null;
+    .select("*")
+    .eq("id", id);
+
+  return data?.[0] ? (data[0] as PublicCompany) : null;
 }
 
 // Published only, pinned first, then newest
