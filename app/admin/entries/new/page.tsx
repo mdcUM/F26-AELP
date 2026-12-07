@@ -1,23 +1,28 @@
-import { EntryDetailsForm } from "@/components/admin/entries/entry-details-form";
-import { EntryCompaniesIssues } from "@/components/admin/entries/entry-companies-issues";
-import { EntryPublicationPanel } from "@/components/admin/entries/entry-publication-panel";
-import { EntryLivePreview } from "@/components/admin/entries/entry-live-preview";
+import { connection } from "next/server";
+import { Suspense } from "react";
+import { EntryEditor } from "@/components/admin/entries/entry-editor";
+import { listCompanyOptions, listTags } from "@/lib/entries/queries";
+import { EMPTY_ENTRY } from "@/lib/types";
 
-// "New entry": same editor layout as /admin/entries/[id], starting empty.
+async function NewEntryEditor() {
+  await connection();
+  const [companyOptions, tagOptions] = await Promise.all([listCompanyOptions(), listTags()]);
+
+  return (
+    <EntryEditor
+      entryId={null}
+      initialEntry={EMPTY_ENTRY}
+      initialStatus="draft"
+      companyOptions={companyOptions}
+      tagOptions={tagOptions}
+    />
+  );
+}
+
 export default function NewEntryPage() {
   return (
-    <div className="flex flex-col gap-6">
-      <h1 className="text-2xl font-bold">New entry</h1>
-      <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
-        <div className="flex flex-col gap-6">
-          <EntryDetailsForm />
-          <EntryCompaniesIssues />
-        </div>
-        <aside className="flex flex-col gap-6">
-          <EntryPublicationPanel />
-          <EntryLivePreview />
-        </aside>
-      </div>
-    </div>
+    <Suspense fallback={<p>Loading…</p>}>
+      <NewEntryEditor />
+    </Suspense>
   );
 }

@@ -12,8 +12,6 @@ export function CompanyCard({ c }: { c: CompanyCardData }) {
         </span>
       </div>
 
-      <p className="mt-2 text-xs text-muted-foreground">Also: {c.also}</p>
-
       <div className="mt-4 flex flex-wrap gap-1.5">
         {c.tags.map((t) => (
           <span
