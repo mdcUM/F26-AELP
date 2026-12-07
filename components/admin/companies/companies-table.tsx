@@ -60,7 +60,7 @@ export function CompaniesTable({ companies, filtered, sorts, params }: Props) {
   return (
     <div className="overflow-x-auto">
       <table className="w-full text-left text-sm">
-        <thead className="border-b bg-muted/40 text-xs text-muted-foreground">
+        <thead className="border-b bg-muted/40 text-[11px] tracking-[0.12em] text-muted-foreground uppercase">
           <tr>
             <SortHeader {...header} column="name" label="Name" />
             <th className="px-4 py-3 font-medium">Summary</th>
@@ -93,14 +93,14 @@ export function CompaniesTable({ companies, filtered, sorts, params }: Props) {
               </td>
               <td className="px-4 py-4 whitespace-nowrap">{formatDate(c.createdAt)}</td>
               <td className="px-4 py-4">
-                <div className="flex items-center justify-end gap-1">
+                <div className="flex items-center justify-end gap-2">
                   <Link
                     href={`/admin/companies/${c.id}`}
                     aria-label={`Edit ${c.name}`}
-                    title="Edit"
-                    className={buttonVariants({ variant: "ghost", size: "icon" })}
+                    className={buttonVariants({ variant: "outline", size: "sm" })}
                   >
                     <Pencil />
+                    Edit
                   </Link>
                   <DeleteCompanyButton id={c.id} name={c.name} />
                 </div>

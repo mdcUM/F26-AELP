@@ -68,7 +68,7 @@ async function CompaniesContent({ searchParams }: Props) {
     <div className="flex flex-col gap-6">
       <CompaniesHeader total={total} />
       <CompaniesFilters maxArticles={maxArticles} />
-      <div className="overflow-hidden rounded-xl border bg-card">
+      <div className="overflow-hidden border bg-card">
         <CompaniesTable companies={rows} filtered={filtered} sorts={sorts} params={params} />
       </div>
       <CompaniesPagination page={page} pageSize={COMPANIES_PAGE_SIZE} total={total} params={params} />
@@ -80,7 +80,7 @@ function CompaniesSkeleton() {
   return (
     <div className="flex flex-col gap-6">
       <CompaniesHeader />
-      <div className="rounded-xl border bg-card p-6 text-sm text-muted-foreground">
+      <div className="border bg-card p-6 text-sm text-muted-foreground">
         Loading companies...
       </div>
     </div>

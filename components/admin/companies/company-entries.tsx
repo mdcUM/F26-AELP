@@ -28,7 +28,8 @@ export function CompanyEntries({
   name,
   entries,
 }: {
-  companyId: number;
+  /** Null while adding a new company, before it has an id. */
+  companyId: number | null;
   name: string;
   entries: CompanyEntry[];
 }) {
@@ -66,12 +67,21 @@ export function CompanyEntries({
     <CompanySection
       id="entries"
       title="Entries"
-      description={`All ${entries.length} ${name || "company"} ${entries.length === 1 ? "entry" : "entries"}. Pin an entry to feature it.`}
+      description={
+        companyId === null
+          ? "News stories, cases, and reports about this company. Pin an entry to feature it."
+          : `All ${entries.length} ${name || "company"} ${entries.length === 1 ? "entry" : "entries"}. Pin an entry to feature it.`
+      }
     >
-      {entries.length === 0 ? (
+      {companyId === null ? (
+        <p className="text-sm text-muted-foreground">
+          Entries linked to this company show up here. Add the company first, then pick it as the
+          company on an entry.
+        </p>
+      ) : entries.length === 0 ? (
         <p className="text-sm text-muted-foreground">
           No entries yet.{" "}
-          <Link href="/admin/entries/new" className="text-[#c41f2c] hover:underline">
+          <Link href="/admin/entries/new" className="text-[#B92E36] hover:underline">
             Add one
           </Link>
           .
@@ -111,7 +121,7 @@ export function CompanyEntries({
                     onClick={() => togglePin(entry.id)}
                     className={
                       isPinned
-                        ? "border-red-200 bg-red-50 text-[#c41f2c] hover:bg-red-100 hover:text-[#a51a25]"
+                        ? "border-red-200 bg-red-50 text-[#B92E36] hover:bg-red-100 hover:text-[#A8262E]"
                         : "text-muted-foreground"
                     }
                   >
@@ -126,7 +136,7 @@ export function CompanyEntries({
               <button
                 type="button"
                 onClick={() => setShowAll((v) => !v)}
-                className="font-medium text-[#c41f2c] hover:underline"
+                className="font-medium text-[#B92E36] hover:underline"
               >
                 {showAll ? "Show fewer" : `Show all ${entries.length} entries`}
               </button>

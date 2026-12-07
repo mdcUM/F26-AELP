@@ -80,7 +80,7 @@ export function CompaniesFilters({ maxArticles }: { maxArticles: number }) {
         <SelectTrigger aria-label="Profile status" className="h-10! w-40 bg-card">
           <SelectValue />
         </SelectTrigger>
-        <SelectContent position="popper" className="w-(--radix-select-trigger-width) min-w-0">
+        <SelectContent position="popper" className="rounded-none [&_*]:rounded-none w-(--radix-select-trigger-width) min-w-0">
           <SelectItem value={ALL}>All profiles</SelectItem>
           <SelectItem value="complete">Complete</SelectItem>
           <SelectItem value="incomplete">Incomplete</SelectItem>
@@ -132,7 +132,7 @@ function ArticleRange({
           <ChevronDown className="text-muted-foreground" />
         </Button>
       </PopoverTrigger>
-      <PopoverContent align="start" className="flex w-64 flex-col gap-4 p-4">
+      <PopoverContent align="start" className="rounded-none [&_*]:rounded-none flex w-64 flex-col gap-4 p-4">
         <span className="text-sm font-medium">Number of articles</span>
         <div className="grid grid-cols-2 gap-3">
           <NumberBound
@@ -232,7 +232,7 @@ function DateAddedFilter({
           <ChevronDown className="text-muted-foreground" />
         </Button>
       </PopoverTrigger>
-      <PopoverContent align="start" className="flex w-80 flex-col gap-4 p-4">
+      <PopoverContent align="start" className="rounded-none [&_*]:rounded-none flex w-80 flex-col gap-4 p-4">
         <span className="text-sm font-medium">Date added</span>
         <div className="grid grid-cols-2 gap-3">
           <DateBound

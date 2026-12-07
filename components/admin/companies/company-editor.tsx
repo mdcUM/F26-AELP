@@ -22,7 +22,7 @@ import {
 
 const FORM_ID = "company-form";
 const textareaClass =
-  "border-input bg-transparent placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/50 min-h-32 w-full rounded-md border px-3 py-2 text-sm outline-none focus-visible:ring-3";
+  "border-input bg-transparent placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/50 min-h-32 w-full border px-3 py-2 text-sm outline-none focus-visible:ring-3";
 
 function toInput(profile?: CompanyProfile): CompanyInput {
   if (!profile) return EMPTY_COMPANY;
@@ -114,8 +114,8 @@ export function CompanyEditor({ profile }: { profile?: CompanyProfile }) {
     { id: "details", label: "Details" },
     { id: "intro", label: "Intro" },
     { id: "publications", label: "AELP publications" },
-    ...(profile ? [{ id: "issues", label: `Issues · ${profile.issues.length}` }] : []),
-    ...(profile ? [{ id: "entries", label: `Entries · ${profile.entries.length}` }] : []),
+    { id: "issues", label: `Issues · ${profile?.issues.length ?? 0}` },
+    { id: "entries", label: `Entries · ${profile?.entries.length ?? 0}` },
   ];
 
   return (
@@ -135,7 +135,7 @@ export function CompanyEditor({ profile }: { profile?: CompanyProfile }) {
             <Link
               href={`/companies/${profile.id}`}
               target="_blank"
-              className="inline-flex items-center gap-1 text-sm font-medium text-[#c41f2c] hover:underline"
+              className="inline-flex items-center gap-1 text-sm font-medium text-[#B92E36] hover:underline"
             >
               Live preview <ArrowUpRight className="size-4" />
             </Link>
@@ -147,7 +147,7 @@ export function CompanyEditor({ profile }: { profile?: CompanyProfile }) {
             type="submit"
             form={FORM_ID}
             disabled={saving || (profile && !dirty)}
-            className="bg-[#c41f2c] text-white hover:bg-[#a51a25]"
+            className="bg-[#B92E36] text-white hover:bg-[#A8262E]"
           >
             {saving ? "Saving..." : profile ? "Save changes" : "Add company"}
           </Button>
@@ -198,23 +198,24 @@ export function CompanyEditor({ profile }: { profile?: CompanyProfile }) {
             />
           </CompanySection>
 
-          {profile && (
-            <CompanyIssues
-              name={saved.name}
-              issues={profile.issues}
-              notes={notes}
-              enabled={profile.notesEnabled}
-              onChange={(tagId, note) => setNotes((prev) => ({ ...prev, [tagId]: note }))}
-            />
-          )}
+          <CompanyIssues
+            name={saved.name}
+            issues={profile?.issues ?? []}
+            notes={notes}
+            enabled={profile?.notesEnabled ?? false}
+            isNew={!profile}
+            onChange={(tagId, note) => setNotes((prev) => ({ ...prev, [tagId]: note }))}
+          />
 
-          {profile && (
-            <CompanyEntries companyId={profile.id} name={saved.name} entries={profile.entries} />
-          )}
+          <CompanyEntries
+            companyId={profile?.id ?? null}
+            name={saved.name}
+            entries={profile?.entries ?? []}
+          />
         </form>
 
         <aside className="flex flex-col gap-4 lg:sticky lg:top-24">
-          <div className="rounded-xl border bg-card p-5 text-sm">
+          <div className="border bg-card p-5 text-sm">
             <div className="flex items-center justify-between">
               <span className="font-medium">Profile status</span>
               <ProfileStatus missing={missing} />
@@ -232,7 +233,7 @@ export function CompanyEditor({ profile }: { profile?: CompanyProfile }) {
             )}
           </div>
 
-          <nav className="rounded-xl border bg-card p-5 text-sm">
+          <nav className="border bg-card p-5 text-sm">
             <p className="mb-3 font-medium">On this profile</p>
             <ul className="flex flex-col gap-2.5">
               {nav.map((item) => (
