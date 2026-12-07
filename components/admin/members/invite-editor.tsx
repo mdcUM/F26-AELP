@@ -10,7 +10,7 @@ import { PermissionPicker } from "@/components/admin/members/permission-picker";
 import { inviteEditor } from "@/app/admin/members/actions";
 import { DEFAULT_PERMISSIONS, type Permission } from "@/lib/admin/permissions";
 
-const redButton = "bg-[#c41f2c] text-white hover:bg-[#a51a25]";
+const redButton = "bg-[#B92E36] text-white hover:bg-[#A8262E]";
 
 export function InviteEditor() {
   const router = useRouter();
@@ -60,7 +60,7 @@ export function InviteEditor() {
     <form
       onSubmit={handleSubmit}
       noValidate
-      className="flex w-full flex-col gap-5 rounded-xl border bg-card p-6"
+      className="flex w-full flex-col gap-5 border bg-card p-6"
     >
       <div>
         <h2 className="text-lg font-semibold">Invite an editor</h2>

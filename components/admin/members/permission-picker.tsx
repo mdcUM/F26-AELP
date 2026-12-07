@@ -36,7 +36,7 @@ export function PermissionPicker({
       {PERMISSION_GROUPS.map((group) => {
         const count = group.permissions.filter((p) => value.includes(p.key)).length;
         return (
-          <fieldset key={group.page} className="rounded-lg border p-4">
+          <fieldset key={group.page} className="border p-4">
             <legend className="sr-only">{group.label}</legend>
             <div className="mb-3 flex items-center justify-between">
               <span className="text-sm font-medium">{group.label}</span>
