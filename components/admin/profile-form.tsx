@@ -183,7 +183,7 @@ export function ProfileForm({ name, email, avatarUrl }: Props) {
           </div>
           <Button
             type="submit"
-            className="h-10 self-start bg-[#c41f2c] px-5 text-white hover:bg-[#a51a25]"
+            className="h-10 self-start bg-[#B92E36] px-5 text-white hover:bg-[#A8262E]"
             disabled={busy !== null || draftName.trim() === name}
           >
             {busy === "name" ? "Saving..." : "Save"}
@@ -230,7 +230,7 @@ export function ProfileForm({ name, email, avatarUrl }: Props) {
                   Delete account
                 </Button>
               </AlertDialogTrigger>
-              <AlertDialogContent>
+              <AlertDialogContent className="rounded-none [&_*]:rounded-none">
                 <AlertDialogHeader>
                   <AlertDialogTitle>Delete your account?</AlertDialogTitle>
                   <AlertDialogDescription>

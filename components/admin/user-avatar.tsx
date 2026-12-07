@@ -22,7 +22,7 @@ export function UserAvatar({
         width={size}
         height={size}
         unoptimized
-        className="shrink-0 rounded-full object-cover"
+        className="shrink-0 object-cover"
         style={{ width: size, height: size }}
       />
     );
@@ -31,7 +31,7 @@ export function UserAvatar({
   return (
     <span
       aria-hidden
-      className="flex shrink-0 items-center justify-center rounded-full bg-muted font-semibold text-muted-foreground"
+      className="flex shrink-0 items-center justify-center bg-muted font-semibold text-muted-foreground"
       style={{ width: size, height: size, fontSize: size * 0.36 }}
     >
       {initials(name)}

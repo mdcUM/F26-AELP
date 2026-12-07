@@ -33,12 +33,12 @@ export function UserMenu({ name, email, avatarUrl }: Props) {
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className="flex items-center gap-2.5 rounded-lg px-2 py-1.5 outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50">
+      <DropdownMenuTrigger className="flex items-center gap-2.5 px-2 py-1.5 outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50">
         <UserAvatar name={name} avatarUrl={avatarUrl} size={32} />
         <span className="max-w-40 truncate text-sm font-medium">{name}</span>
         <ChevronDown className="size-4 text-muted-foreground" />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-64 p-1.5">
+      <DropdownMenuContent align="end" className="rounded-none [&_*]:rounded-none w-64 p-1.5">
         <DropdownMenuLabel className="flex flex-col items-center gap-1 px-3 pt-4 pb-3 text-center font-normal">
           <UserAvatar name={name} avatarUrl={avatarUrl} size={64} />
           <span className="mt-2 max-w-full truncate text-base font-semibold text-foreground">
