@@ -50,9 +50,58 @@ export async function saveCompany(
   if (error) return { ok: false, message: error.message };
 
   revalidatePath("/admin/companies");
-  revalidatePath("/companies/[slug]", "page");
+  revalidatePath("/companies/[id]", "page");
 
   return { ok: true, id: data.id };
+}
+
+export async function saveIssueNotes(
+  companyId: number,
+  notes: { tagId: number; note: string }[],
+): Promise<{ ok: true } | { ok: false; message: string; sessionExpired?: boolean }> {
+  const denied = await checkPermission("companies.edit");
+  if (denied) return denied;
+
+  const supabase = createAdminClient();
+  const filled = notes
+    .map((n) => ({ company_id: companyId, tag_id: n.tagId, note: n.note.trim() }))
+    .filter((n) => n.note);
+  const cleared = notes.filter((n) => !n.note.trim()).map((n) => n.tagId);
+
+  if (filled.length > 0) {
+    const { error } = await supabase.from("company_issue_notes").upsert(filled);
+    if (error) return { ok: false, message: error.message };
+  }
+  if (cleared.length > 0) {
+    const { error } = await supabase
+      .from("company_issue_notes")
+      .delete()
+      .eq("company_id", companyId)
+      .in("tag_id", cleared);
+    if (error) return { ok: false, message: error.message };
+  }
+
+  revalidatePath("/admin/companies/[id]", "page");
+  revalidatePath("/companies/[id]", "page");
+  return { ok: true };
+}
+
+export async function setEntryPinned(
+  articleId: number,
+  pinned: boolean,
+): Promise<{ ok: true } | { ok: false; message: string; sessionExpired?: boolean }> {
+  const denied = await checkPermission("companies.edit");
+  if (denied) return denied;
+
+  const { error } = await createAdminClient()
+    .from("articles")
+    .update({ is_pinned: pinned })
+    .eq("id", articleId);
+  if (error) return { ok: false, message: error.message };
+
+  revalidatePath("/admin/companies/[id]", "page");
+  revalidatePath("/companies/[id]", "page");
+  return { ok: true };
 }
 
 export type DeleteCompanyResult =
@@ -88,6 +137,6 @@ export async function deleteCompany(id: number): Promise<DeleteCompanyResult> {
   }
 
   revalidatePath("/admin/companies");
-  revalidatePath("/companies/[slug]", "page");
+  revalidatePath("/companies/[id]", "page");
   return { ok: true };
 }
