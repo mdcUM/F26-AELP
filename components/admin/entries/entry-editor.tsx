@@ -1,0 +1,120 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { toast } from "sonner";
+import { saveEntry } from "@/app/admin/entries/actions";
+import { validateEntry, type EntryErrors } from "@/lib/entries/validation";
+import type { CompanyOption, EntryInput, EntryStatus, Tag } from "@/lib/types";
+import { EntryCompaniesIssues } from "./entry-companies-issues";
+import { EntryDetailsForm } from "./entry-details-form";
+import { EntryLivePreview } from "./entry-live-preview";
+import { EntryPublicationPanel } from "./entry-publication-panel";
+import { StatusBadge } from "./status-badge";
+
+type Props = {
+  entryId: number | null;
+  initialEntry: EntryInput;
+  initialStatus: EntryStatus;
+  companyOptions: CompanyOption[];
+  tagOptions: Tag[];
+};
+
+export function EntryEditor({
+  entryId,
+  initialEntry,
+  initialStatus,
+  companyOptions,
+  tagOptions,
+}: Props) {
+  const router = useRouter();
+  const [entry, setEntry] = useState(initialEntry);
+  const [status] = useState(initialStatus);
+  const [errors, setErrors] = useState<EntryErrors>({});
+  const [saving, setSaving] = useState(false);
+
+  function update<K extends keyof EntryInput>(key: K, value: EntryInput[K]) {
+    setEntry((prev) => ({ ...prev, [key]: value }));
+  }
+
+  async function save(newStatus: EntryStatus) {
+    const clientErrors = validateEntry(entry, newStatus);
+    setErrors(clientErrors);
+    if (Object.keys(clientErrors).length > 0) {
+      toast.error("Fix the highlighted fields.");
+      return;
+    }
+
+    setSaving(true);
+    const result = await saveEntry(entryId, entry, newStatus);
+
+    if (!result.ok) {
+      setSaving(false);
+      setErrors(result.errors ?? {});
+      toast.error(result.message ?? "Fix the highlighted fields.");
+      return;
+    }
+
+    const savedId = result.id;
+    const text =
+      newStatus === "published"
+        ? status === "published"
+          ? "Published changes"
+          : "Entry published"
+        : status === "published"
+          ? "Entry unpublished and saved as a draft"
+          : "Draft saved";
+    router.push("/admin/entries");
+    router.refresh();
+    toast(text, {
+      action: { label: "View", onClick: () => router.push(`/admin/entries/${savedId}`) },
+    });
+  }
+
+  const title = entry.headline || "New entry";
+
+  return (
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-3">
+        <p className="text-xs text-muted-foreground">
+          <Link href="/admin/entries" className="hover:text-foreground hover:underline">
+            Entries
+          </Link>{" "}
+          / {title}
+        </p>
+        <div className="flex items-start justify-between gap-4">
+          <h1 className="min-w-0 text-3xl font-semibold tracking-tight [overflow-wrap:anywhere]">
+            {title}
+          </h1>
+          <StatusBadge status={status} />
+        </div>
+      </div>
+
+      <div className="grid items-start gap-6 lg:grid-cols-[1fr_300px]">
+        <div className="flex flex-col gap-6">
+          <EntryDetailsForm entry={entry} errors={errors} onChange={update} />
+          <EntryCompaniesIssues
+            companyId={entry.company_id}
+            isPinned={entry.is_pinned}
+            tagIds={entry.tag_ids}
+            companyOptions={companyOptions}
+            tagOptions={tagOptions}
+            error={errors.company_id}
+            onCompanyChange={(companyId) => update("company_id", companyId)}
+            onPinnedChange={(isPinned) => update("is_pinned", isPinned)}
+            onTagsChange={(tagIds) => update("tag_ids", tagIds)}
+          />
+        </div>
+        <aside className="flex flex-col gap-6">
+          <EntryPublicationPanel
+            status={status}
+            saving={saving}
+            onSave={save}
+          />
+          <EntryLivePreview entry={entry} companyOptions={companyOptions} tagOptions={tagOptions} />
+        </aside>
+      </div>
+    </div>
+  );
+}
