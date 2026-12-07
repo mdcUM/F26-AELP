@@ -16,7 +16,7 @@ import { PERMISSION_GROUPS } from "@/lib/admin/permissions";
 
 const FILTER_KEYS = ["q", "role", "status", "access"];
 const ALL = "all";
-const contentClass = "w-(--radix-select-trigger-width) min-w-0";
+const contentClass = "rounded-none [&_*]:rounded-none w-(--radix-select-trigger-width) min-w-0";
 
 export function MembersFilters() {
   const router = useRouter();
@@ -83,7 +83,7 @@ export function MembersFilters() {
       </Select>
 
       <Select value={params.get("access") ?? ALL} onValueChange={(v) => select("access", v)}>
-        <SelectTrigger aria-label="Page access" className="h-10! w-48 bg-card">
+        <SelectTrigger aria-label="Page access" className="h-10! w-52 bg-card">
           <SelectValue />
         </SelectTrigger>
         <SelectContent position="popper" className={contentClass}>

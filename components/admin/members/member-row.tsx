@@ -15,7 +15,7 @@ import {
 import { PERMISSION_GROUPS, type Permission } from "@/lib/admin/permissions";
 import type { Member } from "@/lib/admin/members";
 
-const redButton = "bg-[#c41f2c] text-white hover:bg-[#a51a25]";
+const redButton = "bg-[#B92E36] text-white hover:bg-[#A8262E]";
 
 function formatDate(iso: string) {
   return new Date(iso).toLocaleDateString("en-US", {
@@ -79,9 +79,9 @@ export function MemberRow({
           <div className="flex items-center gap-3">
             {member.avatarUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={member.avatarUrl} alt="" className="size-9 rounded-full object-cover" />
+              <img src={member.avatarUrl} alt="" className="size-9 object-cover" />
             ) : (
-              <span className="flex size-9 items-center justify-center rounded-full bg-muted text-xs font-medium">
+              <span className="flex size-9 items-center justify-center bg-muted text-xs font-medium">
                 {initials(member)}
               </span>
             )}
@@ -98,12 +98,12 @@ export function MemberRow({
         </td>
         <td className="px-4 py-3.5">
           {isOwner ? (
-            <span className="inline-flex items-center gap-1 rounded-full border border-red-200 bg-red-50 px-2.5 py-0.5 text-xs font-medium text-[#c41f2c]">
+            <span className="inline-flex items-center gap-1 border border-red-200 bg-red-50 px-2.5 py-0.5 text-xs font-medium text-[#B92E36]">
               <Crown className="size-3" />
               Owner
             </span>
           ) : (
-            <span className="rounded-full border px-2.5 py-0.5 text-xs font-medium">Editor</span>
+            <span className="border px-2.5 py-0.5 text-xs font-medium">Editor</span>
           )}
         </td>
         <td className="px-4 py-3.5">
@@ -118,22 +118,22 @@ export function MemberRow({
         </td>
         <td className="px-4 py-3.5">
           {editable && mode === "view" && (
-            <div className="flex items-center justify-end gap-1">
+            <div className="flex items-center justify-end gap-2">
               <Button
-                size="icon"
-                variant="ghost"
+                size="sm"
+                variant="outline"
                 aria-label={`Edit access for ${display}`}
-                title="Edit access"
                 onClick={() => setMode("edit")}
               >
                 <Pencil />
+                Edit
               </Button>
               <Button
-                size="icon"
-                variant="ghost"
+                size="icon-sm"
+                variant="outline"
                 aria-label={`Remove ${display}`}
                 title="Remove"
-                className="text-[#c41f2c] hover:bg-red-50 hover:text-[#a51a25]"
+                className="text-[#B92E36] hover:text-[#B92E36]"
                 onClick={() => setMode("remove")}
               >
                 <Trash2 />
@@ -142,12 +142,10 @@ export function MemberRow({
           )}
           {mode === "remove" && (
             <span className="flex items-center justify-end gap-2">
-              <span className="text-xs whitespace-nowrap text-muted-foreground">
-                Remove {display}?
-              </span>
+              <span className="text-xs whitespace-nowrap text-muted-foreground">Remove?</span>
               <Button
                 size="sm"
-                variant="destructive"
+                className={redButton}
                 disabled={busy}
                 onClick={() => run(() => removeMember(member.id), `Removed ${display}`)}
               >
@@ -195,7 +193,7 @@ export function MemberRow({
                     Make {display} the owner? You&apos;ll become an editor with full access.
                     <Button
                       size="sm"
-                      variant="destructive"
+                      className={redButton}
                       disabled={busy}
                       onClick={() =>
                         run(() => transferOwnership(member.id), `${display} is now the owner`)
@@ -246,7 +244,7 @@ function AccessSummary({ member }: { member: Member }) {
         <span
           key={group.page}
           title={granted.map((p) => p.label).join(", ")}
-          className="rounded-md bg-muted px-2 py-0.5 text-xs"
+          className="bg-muted px-2 py-0.5 text-xs"
         >
           {group.label}
           <span className="ml-1 text-muted-foreground">

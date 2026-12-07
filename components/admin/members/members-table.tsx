@@ -42,7 +42,7 @@ export function MembersTable({ members, filtered, sorts, params, viewerId, canMa
   return (
     <div className="overflow-x-auto">
       <table className="w-full text-left text-sm">
-        <thead className="border-b bg-muted/40 text-xs text-muted-foreground">
+        <thead className="border-b bg-muted/40 text-[11px] tracking-[0.12em] text-muted-foreground uppercase">
           <tr>
             <SortHeader {...header} column="name" label="Member" />
             <SortHeader {...header} column="role" label="Role" />
