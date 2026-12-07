@@ -1,9 +1,8 @@
-import Image from "next/image";
-import Link from "next/link";
 import { Suspense } from "react";
 import { AdminSidebar } from "@/components/admin/admin-sidebar";
 import { UserMenu } from "@/components/admin/user-menu";
 import { EnvVarWarning } from "@/components/env-var-warning";
+import { SiteLogo } from "@/components/site-logo";
 import { Toaster } from "@/components/ui/sonner";
 import { displayName, getAdminUser } from "@/lib/admin/current-user";
 import { hasEnvVars } from "@/lib/utils";
@@ -17,12 +16,12 @@ async function AdminUserMenu() {
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen bg-muted/40">
-      <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 bg-card px-6">
+      <header className="sticky top-0 z-30 flex h-20 items-center justify-between gap-4 bg-card px-4">
         <div className="flex items-center gap-3">
-          <Link href="/" aria-label="American Economic Liberties Project public site">
-            <Image src="/aelp-logo.png" alt="" width={46} height={40} priority />
-          </Link>
-          <span className="border-l pl-3 text-sm font-semibold">Admin</span>
+          <SiteLogo small />
+          <span className="text-[14px] font-medium tracking-[0.12em] text-muted-foreground uppercase">
+            Admin tools
+          </span>
         </div>
 
         {!hasEnvVars ? (
