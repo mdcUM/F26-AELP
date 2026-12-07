@@ -1,5 +1,3 @@
-"use client";
-
 import { Hero } from "@/components/hero";
 import { ThemeSwitcher } from "@/components/theme-switcher";
 import { ConnectSupabaseSteps } from "@/components/tutorial/connect-supabase-steps";
@@ -10,10 +8,13 @@ import { PageHeader } from "@/components/page-header";
 import { articleFeed } from "@/lib/mock-data";
 import { CompanyCard } from "@/components/company-card";
 //import { CompanyFilter } from "@/components/company-filter";
-import { companyCards } from "@/lib/mock-data";
+//import { companyCards } from "@/lib/mock-data";
+
+import { Suspense } from "react";
+import { CompanyTab } from "@/components/company-tab";
+import { getCompanyCards } from "@/lib/companies/queries";
 
 // shadcn imports
-import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Search } from "lucide-react";
@@ -28,21 +29,6 @@ import {
 import { ArticleList } from "@/components/article-list";
 
 export default function Home() {
-  const [query, setQuery] = useState("");
-  const [sort, setSort] = useState("articles");
-
-  // TODO: replace with a better search (e.g. Elasticsearch) later
-  const visible = companyCards
-    .filter(
-      (c) =>
-        c.name.toLowerCase().includes(query.toLowerCase()) ||
-        c.also.toLowerCase().includes(query.toLowerCase()),
-    )
-    .sort((a, b) =>
-      sort === "articles"
-        ? b.articles - a.articles
-        : a.name.localeCompare(b.name),
-    );
 
   return (
     <main className="min-h-screen flex flex-col items-center">
@@ -65,42 +51,12 @@ export default function Home() {
           <TabsContent value="articles">
             <ArticleList />
           </TabsContent>
+          
 
-          <TabsContent value="companies" className="flex flex-col gap-4">
-            {/* search bar */}
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2" />
-              <Input
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search companies or brands (e.g. Ring, Instagram, YouTube)"
-                className="h-11 rounded-none border-navy pl-10 text-sm dark:border-white/30"
-              />
-            </div>
-
-            {/* count + sort */}
-            <div className="flex items-center justify-between">
-              <span className="text-xs text-muted-foreground">
-                {visible.length} companies ·{" "}
-                {visible.reduce((n, c) => n + c.articles, 0)} articles
-              </span>
-              <Select value={sort} onValueChange={setSort}>
-                <SelectTrigger className="h-9 w-[170px] rounded-none text-xs">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="articles">Sort: Most articles</SelectItem>
-                  <SelectItem value="name">Sort: A to Z</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-
-            {/* card grid */}
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-              {visible.map((c) => (
-                <CompanyCard key={c.slug} c={c} />
-              ))}
-            </div>
+          <TabsContent value="companies">
+            <Suspense fallback={<p className="text-sm text-muted-foreground">Loading companies…</p>}>
+              <CompaniesSection />
+            </Suspense>
           </TabsContent>
         </Tabs>
       </div>
@@ -121,4 +77,9 @@ export default function Home() {
       </footer>
     </main>
   );
+}
+
+async function CompaniesSection() {
+  const companies = await getCompanyCards();
+  return <CompanyTab companies={companies} />;
 }
