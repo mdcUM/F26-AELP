@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { toast } from "sonner";
 import { saveEntry } from "@/app/admin/entries/actions";
 import { validateEntry, type EntryErrors } from "@/lib/entries/validation";
 import type { CompanyOption, EntryInput, EntryStatus, Tag } from "@/lib/types";
@@ -29,9 +30,8 @@ export function EntryEditor({
 }: Props) {
   const router = useRouter();
   const [entry, setEntry] = useState(initialEntry);
-  const [status, setStatus] = useState(initialStatus);
+  const [status] = useState(initialStatus);
   const [errors, setErrors] = useState<EntryErrors>({});
-  const [message, setMessage] = useState("");
   const [saving, setSaving] = useState(false);
 
   function update<K extends keyof EntryInput>(key: K, value: EntryInput[K]) {
@@ -42,24 +42,34 @@ export function EntryEditor({
     const clientErrors = validateEntry(entry, newStatus);
     setErrors(clientErrors);
     if (Object.keys(clientErrors).length > 0) {
-      setMessage("Fix the highlighted fields.");
+      toast.error("Fix the highlighted fields.");
       return;
     }
 
     setSaving(true);
     const result = await saveEntry(entryId, entry, newStatus);
-    setSaving(false);
 
     if (!result.ok) {
+      setSaving(false);
       setErrors(result.errors ?? {});
-      setMessage(result.message ?? "Fix the highlighted fields.");
+      toast.error(result.message ?? "Fix the highlighted fields.");
       return;
     }
 
-    setStatus(newStatus);
-    setMessage(newStatus === "published" ? "Published." : "Draft saved.");
-    if (entryId) router.refresh();
-    else router.push(`/admin/entries/${result.id}`);
+    const savedId = result.id;
+    const text =
+      newStatus === "published"
+        ? status === "published"
+          ? "Published changes"
+          : "Entry published"
+        : status === "published"
+          ? "Entry unpublished and saved as a draft"
+          : "Draft saved";
+    router.push("/admin/entries");
+    router.refresh();
+    toast(text, {
+      action: { label: "View", onClick: () => router.push(`/admin/entries/${savedId}`) },
+    });
   }
 
   const title = entry.headline || "New entry";
@@ -100,7 +110,6 @@ export function EntryEditor({
           <EntryPublicationPanel
             status={status}
             saving={saving}
-            message={message}
             onSave={save}
           />
           <EntryLivePreview entry={entry} companyOptions={companyOptions} tagOptions={tagOptions} />

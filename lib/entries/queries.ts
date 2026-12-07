@@ -1,10 +1,10 @@
-import { createAdminClient } from "@/lib/supabase/admin";
+import { createClient } from "@/lib/supabase/server";
 import type { CompanyOption, EntryRecord, Tag } from "@/lib/types";
 
 export async function getEntry(id: number): Promise<EntryRecord | null> {
   if (!Number.isInteger(id)) return null;
 
-  const supabase = createAdminClient();
+  const supabase = await createClient();
   const { data, error } = await supabase
     .from("articles")
     .select(
@@ -30,14 +30,14 @@ export async function getEntry(id: number): Promise<EntryRecord | null> {
 }
 
 export async function listCompanyOptions(): Promise<CompanyOption[]> {
-  const supabase = createAdminClient();
+  const supabase = await createClient();
   const { data, error } = await supabase.from("companies").select("id, name").order("name");
   if (error) throw error;
   return data;
 }
 
 export async function listTags(): Promise<Tag[]> {
-  const supabase = createAdminClient();
+  const supabase = await createClient();
   const { data, error } = await supabase.from("tags").select("id, name").order("name");
   if (error) throw error;
   return data;

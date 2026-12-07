@@ -5,18 +5,18 @@ import type { EntryStatus } from "@/lib/types";
 type Props = {
   status: EntryStatus;
   saving: boolean;
-  message: string;
   onSave: (status: EntryStatus) => void;
 };
 
-export function EntryPublicationPanel({ status, saving, message, onSave }: Props) {
+export function EntryPublicationPanel({ status, saving, onSave }: Props) {
+  const published = status === "published";
   return (
     <Card className="[--card-spacing:--spacing(5)]">
       <CardContent className="flex flex-col gap-4">
         <h2 className="font-medium">Publication</h2>
 
         <p className="text-sm text-muted-foreground">
-          {status === "published"
+          {published
             ? "This entry is live on the public site."
             : "This entry is not visible on the public site yet."}
         </p>
@@ -27,7 +27,7 @@ export function EntryPublicationPanel({ status, saving, message, onSave }: Props
             disabled={saving}
             onClick={() => onSave("published")}
           >
-            {saving ? "Saving..." : "Publish"}
+            {saving ? "Saving..." : published ? "Publish changes" : "Publish"}
           </Button>
           <Button
             variant="outline"
@@ -35,11 +35,9 @@ export function EntryPublicationPanel({ status, saving, message, onSave }: Props
             disabled={saving}
             onClick={() => onSave("draft")}
           >
-            Save draft
+            {published ? "Unpublish and save changes" : "Save draft"}
           </Button>
         </div>
-
-        {message && <p className="text-sm text-muted-foreground">{message}</p>}
       </CardContent>
     </Card>
   );

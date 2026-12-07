@@ -1,6 +1,6 @@
 "use client";
 
-import { Pin, Plus, X } from "lucide-react";
+import { ChevronDown, Pin, Plus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import {
@@ -65,17 +65,39 @@ export function EntryCompaniesIssues({
                 >
                   <Pin className="size-3.5" />
                 </button>
-                {company.name}
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <button
+                      type="button"
+                      aria-label={`Change company (currently ${company.name})`}
+                      title="Change company"
+                      className="inline-flex items-center gap-1 rounded hover:underline"
+                    >
+                      {company.name}
+                      <ChevronDown className="size-3 opacity-60" />
+                    </button>
+                  </DropdownMenuTrigger>
+                  <OptionList
+                    options={companyOptions}
+                    selectedId={company.id}
+                    onSelect={(id) => {
+                      if (id === company.id) return;
+                      onCompanyChange(id);
+                      onPinnedChange(false);
+                    }}
+                  />
+                </DropdownMenu>
                 <button
                   type="button"
                   aria-label={`Remove ${company.name}`}
-                  className="opacity-60 hover:opacity-100"
+                  title="Remove company"
+                  className="rounded p-0.5 opacity-60 hover:bg-muted hover:opacity-100"
                   onClick={() => {
                     onCompanyChange(null);
                     onPinnedChange(false);
                   }}
                 >
-                  <X className="size-3" />
+                  <X className="size-3.5" />
                 </button>
               </span>
             ) : (
@@ -143,13 +165,31 @@ function AddMenu({
           <Plus />
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent className="w-auto min-w-72 max-w-md">
-        {options.map((o) => (
-          <DropdownMenuItem key={o.id} className="whitespace-nowrap" onSelect={() => onSelect(o.id)}>
-            {o.name}
-          </DropdownMenuItem>
-        ))}
-      </DropdownMenuContent>
+      <OptionList options={options} onSelect={onSelect} />
     </DropdownMenu>
+  );
+}
+
+function OptionList({
+  options,
+  selectedId,
+  onSelect,
+}: {
+  options: { id: number; name: string }[];
+  selectedId?: number;
+  onSelect: (id: number) => void;
+}) {
+  return (
+    <DropdownMenuContent align="start" className="max-h-80 w-auto min-w-72 max-w-md overflow-y-auto">
+      {options.map((o) => (
+        <DropdownMenuItem
+          key={o.id}
+          className={`whitespace-nowrap ${o.id === selectedId ? "font-medium" : ""}`}
+          onSelect={() => onSelect(o.id)}
+        >
+          {o.name}
+        </DropdownMenuItem>
+      ))}
+    </DropdownMenuContent>
   );
 }
