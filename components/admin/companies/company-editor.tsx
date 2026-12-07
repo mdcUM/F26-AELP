@@ -12,7 +12,7 @@ import { CompanyIssues } from "@/components/admin/companies/company-issues";
 import { CompanySection } from "@/components/admin/companies/company-section";
 import { ProfileStatus } from "@/components/admin/companies/profile-status";
 import { saveCompany, saveIssueNotes } from "@/app/admin/companies/actions";
-import { PROFILE_FIELD_LABELS, type ProfileField } from "@/lib/companies/queries";
+import { PROFILE_FIELD_LABELS, type ProfileField } from "@/lib/companies/profile-fields";
 import type { CompanyProfile } from "@/lib/companies/profile";
 import {
   EMPTY_COMPANY,
@@ -28,14 +28,6 @@ function toInput(profile?: CompanyProfile): CompanyInput {
   if (!profile) return EMPTY_COMPANY;
   const { name, summary, aelp_publications, ways_to_act } = profile;
   return { name, summary, aelp_publications, ways_to_act };
-}
-
-function slugify(name: string) {
-  return name
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/(^-|-$)/g, "");
 }
 
 function formatDate(iso: string) {
@@ -141,7 +133,7 @@ export function CompanyEditor({ profile }: { profile?: CompanyProfile }) {
         <div className="flex items-center gap-3">
           {profile && (
             <Link
-              href={`/companies/${slugify(saved.name)}`}
+              href={`/companies/${profile.id}`}
               target="_blank"
               className="inline-flex items-center gap-1 text-sm font-medium text-[#c41f2c] hover:underline"
             >

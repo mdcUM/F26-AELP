@@ -19,7 +19,6 @@ export async function ReviewDetails({ id, tab }: { id?: string; tab: string }) {
   if (error) return <p>Error: {error.message}</p>;
   if (!s) return <p>Submission not found.</p>;
 
-  // NEW: readable date, in East Coast time
   const submitted = new Date(s.created_at).toLocaleString("en-US", {
     dateStyle: "medium",
     timeStyle: "short",

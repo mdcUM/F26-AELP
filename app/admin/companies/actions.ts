@@ -50,7 +50,7 @@ export async function saveCompany(
   if (error) return { ok: false, message: error.message };
 
   revalidatePath("/admin/companies");
-  revalidatePath("/companies/[slug]", "page");
+  revalidatePath("/companies/[id]", "page");
 
   return { ok: true, id: data.id };
 }
@@ -82,7 +82,7 @@ export async function saveIssueNotes(
   }
 
   revalidatePath("/admin/companies/[id]", "page");
-  revalidatePath("/companies/[slug]", "page");
+  revalidatePath("/companies/[id]", "page");
   return { ok: true };
 }
 
@@ -100,7 +100,7 @@ export async function setEntryPinned(
   if (error) return { ok: false, message: error.message };
 
   revalidatePath("/admin/companies/[id]", "page");
-  revalidatePath("/companies/[slug]", "page");
+  revalidatePath("/companies/[id]", "page");
   return { ok: true };
 }
 
@@ -139,6 +139,6 @@ export async function deleteCompany(id: number): Promise<DeleteCompanyResult> {
   }
 
   revalidatePath("/admin/companies");
-  revalidatePath("/companies/[slug]", "page");
+  revalidatePath("/companies/[id]", "page");
   return { ok: true };
 }

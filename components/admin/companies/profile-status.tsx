@@ -1,4 +1,4 @@
-import { PROFILE_FIELD_LABELS, type ProfileField } from "@/lib/companies/queries";
+import { PROFILE_FIELD_LABELS, type ProfileField } from "@/lib/companies/profile-fields";
 
 export function ProfileStatus({ missing }: { missing: ProfileField[] }) {
   const complete = missing.length === 0;
