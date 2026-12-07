@@ -31,15 +31,15 @@ export function EntryLivePreview({ entry, companyOptions, tagOptions }: Props) {
         <span className="text-xs text-muted-foreground">Public site</span>
       </div>
 
-      <article className="flex min-w-0 flex-col gap-3 rounded-xl bg-card p-5 text-card-foreground ring-1 ring-foreground/10 [overflow-wrap:anywhere]">
+      <article className="flex min-w-0 flex-col gap-3 bg-card p-5 text-card-foreground ring-1 ring-foreground/10 [overflow-wrap:anywhere]">
         {date && <p className="text-xs text-muted-foreground">{date}</p>}
         {(company || tags.length > 0) && (
           <div className="flex flex-wrap gap-1.5">
             {company && (
-              <span className="rounded-md border px-2 py-1 text-xs font-medium">{company.name}</span>
+              <span className="border px-2 py-1 text-xs font-medium">{company.name}</span>
             )}
             {tags.map((t) => (
-              <span key={t.id} className={`rounded-md px-2 py-1 text-xs font-medium ${tagColor(t.id)}`}>
+              <span key={t.id} className={`px-2 py-1 text-xs font-medium ${tagColor(t.id)}`}>
                 {t.name}
               </span>
             ))}
@@ -52,7 +52,7 @@ export function EntryLivePreview({ entry, companyOptions, tagOptions }: Props) {
             href={entry.source_link}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-[11px] font-semibold tracking-wide text-[#c41f2c] uppercase hover:underline"
+            className="text-[11px] font-semibold tracking-wide text-[#B92E36] uppercase hover:underline"
           >
             Reported by {site} ↗
           </a>

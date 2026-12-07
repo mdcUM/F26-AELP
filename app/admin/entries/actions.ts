@@ -58,3 +58,25 @@ export async function saveEntry(
 
   return { ok: true, id: articleId };
 }
+
+export type DeleteEntryResult = { ok: true } | { ok: false; message: string };
+
+export async function deleteEntry(id: number): Promise<DeleteEntryResult> {
+  const { data: auth } = await (await createClient()).auth.getClaims();
+  if (!auth) return { ok: false, message: "Your session expired. Sign in again." };
+
+  const supabase = createAdminClient();
+
+  // Remove tag links first so the article delete isn't blocked by the foreign key.
+  const { error: tagError } = await supabase.from("article_tags").delete().eq("article_id", id);
+  if (tagError) return { ok: false, message: tagError.message };
+
+  const { error } = await supabase.from("articles").delete().eq("id", id);
+  if (error) return { ok: false, message: error.message };
+
+  revalidatePath("/admin/entries");
+  revalidatePath("/");
+  revalidatePath("/companies/[id]", "page");
+
+  return { ok: true };
+}

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Pencil } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
+import { DeleteEntryButton } from "@/components/admin/entries/delete-entry-button";
 import { StatusBadge } from "@/components/admin/entries/status-badge";
 import { entriesHref, type EntriesParams } from "@/components/admin/entries/entries-href";
 import {
@@ -41,7 +42,9 @@ export function EntriesTable({ entries, filtered, sorts, params }: Props) {
   if (entries.length === 0) {
     return (
       <div className="flex flex-col items-center gap-2 px-6 py-16 text-center">
-        <p className="font-medium">{filtered ? "No entries match these filters" : "No entries yet"}</p>
+        <p className="font-medium">
+          {filtered ? "No entries match these filters" : "No entries yet"}
+        </p>
         <p className="text-sm text-muted-foreground">
           {filtered ? (
             <>
@@ -69,7 +72,7 @@ export function EntriesTable({ entries, filtered, sorts, params }: Props) {
   return (
     <div className="overflow-x-auto">
       <table className="w-full text-left text-sm">
-        <thead className="border-b bg-muted/40 text-xs text-muted-foreground">
+        <thead className="border-b bg-muted/40 text-[11px] tracking-[0.12em] text-muted-foreground uppercase">
           <tr>
             <SortHeader {...header} column="headline" label="Headline" />
             <SortHeader {...header} column="company" label="Company" />
@@ -103,7 +106,7 @@ export function EntriesTable({ entries, filtered, sorts, params }: Props) {
                     {e.tags.map((t) => (
                       <span
                         key={t.id}
-                        className={`rounded-md px-2 py-1 text-xs font-medium whitespace-nowrap ${TAG_COLORS[t.id % TAG_COLORS.length]}`}
+                        className={`px-2 py-1 text-xs font-medium whitespace-nowrap ${TAG_COLORS[t.id % TAG_COLORS.length]}`}
                       >
                         {t.name}
                       </span>
@@ -117,14 +120,17 @@ export function EntriesTable({ entries, filtered, sorts, params }: Props) {
                   <StatusBadge status={e.status} />
                 </td>
                 <td className="px-4 py-4 text-right">
-                  <Link
-                    href={`/admin/entries/${e.id}`}
-                    aria-label={`Edit ${e.headline}`}
-                    className={buttonVariants({ variant: "outline", size: "sm" })}
-                  >
-                    <Pencil />
-                    Edit
-                  </Link>
+                  <div className="flex items-center justify-end gap-2">
+                    <Link
+                      href={`/admin/entries/${e.id}`}
+                      aria-label={`Edit ${e.headline}`}
+                      className={buttonVariants({ variant: "outline", size: "sm" })}
+                    >
+                      <Pencil />
+                      Edit
+                    </Link>
+                    <DeleteEntryButton id={e.id} headline={e.headline} />
+                  </div>
                 </td>
               </tr>
             );

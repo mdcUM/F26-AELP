@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { saveEntry } from "@/app/admin/entries/actions";
 import { validateEntry, type EntryErrors } from "@/lib/entries/validation";
 import type { CompanyOption, EntryInput, EntryStatus, Tag } from "@/lib/types";
+import { DeleteEntryButton } from "./delete-entry-button";
 import { EntryCompaniesIssues } from "./entry-companies-issues";
 import { EntryDetailsForm } from "./entry-details-form";
 import { EntryLivePreview } from "./entry-live-preview";
@@ -107,11 +108,15 @@ export function EntryEditor({
           />
         </div>
         <aside className="flex flex-col gap-6">
-          <EntryPublicationPanel
-            status={status}
-            saving={saving}
-            onSave={save}
-          />
+          <EntryPublicationPanel status={status} saving={saving} onSave={save} />
+          {entryId !== null && (
+            <DeleteEntryButton
+              id={entryId}
+              headline={initialEntry.headline}
+              redirectTo="/admin/entries"
+              variant="panel"
+            />
+          )}
           <EntryLivePreview entry={entry} companyOptions={companyOptions} tagOptions={tagOptions} />
         </aside>
       </div>
