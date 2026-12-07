@@ -2,21 +2,10 @@
 
 import { revalidatePath } from "next/cache";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { createClient } from "@/lib/supabase/server";
+import { checkPermission } from "@/lib/admin/access";
 import { slugifyTag, validateTagName } from "@/lib/tags/validation";
 
 export type TagResult = { ok: true } | { ok: false; message: string; sessionExpired?: boolean };
-
-const SESSION_EXPIRED = {
-  ok: false,
-  sessionExpired: true,
-  message: "Your session expired. Sign in again.",
-} as const;
-
-async function signedIn() {
-  const { data } = await (await createClient()).auth.getClaims();
-  return Boolean(data);
-}
 
 function revalidate() {
   revalidatePath("/admin/tags");
@@ -27,7 +16,8 @@ function revalidate() {
 export async function saveTag(id: number | null, name: string): Promise<TagResult> {
   const invalid = validateTagName(name);
   if (invalid) return { ok: false, message: invalid };
-  if (!(await signedIn())) return SESSION_EXPIRED;
+  const denied = await checkPermission("tags.manage");
+  if (denied) return denied;
 
   const supabase = createAdminClient();
   const row = { name: name.trim(), name_slug: slugifyTag(name) };
@@ -48,7 +38,8 @@ export async function saveTag(id: number | null, name: string): Promise<TagResul
 }
 
 export async function deleteTag(id: number): Promise<TagResult> {
-  if (!(await signedIn())) return SESSION_EXPIRED;
+  const denied = await checkPermission("tags.manage");
+  if (denied) return denied;
 
   const supabase = createAdminClient();
   const { error: linkError } = await supabase.from("article_tags").delete().eq("tag_id", id);
