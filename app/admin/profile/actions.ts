@@ -94,3 +94,18 @@ export async function removeAvatar(): Promise<ProfileResult> {
   revalidatePath("/admin", "layout");
   return { ok: true };
 }
+
+export async function deleteAccount(): Promise<ProfileResult> {
+  const { supabase, user } = await signedInUser();
+  if (!user) return { ok: false, message: "Your session expired. Sign in again." };
+  if (user.app_metadata?.role === "owner") {
+    return { ok: false, message: "The owner account can't be deleted. Transfer ownership first." };
+  }
+
+  await removeAvatarFiles(user.id);
+  const { error } = await createAdminClient().auth.admin.deleteUser(user.id);
+  if (error) return { ok: false, message: error.message };
+
+  await supabase.auth.signOut();
+  return { ok: true };
+}
