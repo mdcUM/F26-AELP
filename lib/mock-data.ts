@@ -97,7 +97,6 @@ export const companyCards = [
   {
     slug: "amazon",
     name: "Amazon",
-    also: "Ring, Whole Foods, One Medical",
     articles: 9,
     tags: ["Prices", "Privacy and surveillance", "Workers"],
     latest: "Amazon raises seller fees for third year",
@@ -105,7 +104,6 @@ export const companyCards = [
   {
     slug: "apple",
     name: "Apple",
-    also: "App Store, iCloud, Apple Pay",
     articles: 6,
     tags: ["Competition", "Privacy and surveillance"],
     latest: "Apple App Store fees challenged by developers",
@@ -113,7 +111,6 @@ export const companyCards = [
   {
     slug: "google",
     name: "Google",
-    also: "YouTube, Android, DoubleClick",
     articles: 7,
     tags: ["Competition", "Privacy and surveillance"],
     latest: "Google ad tech ruling appealed",
@@ -121,7 +118,6 @@ export const companyCards = [
   {
     slug: "meta",
     name: "Meta",
-    also: "Facebook, Instagram, WhatsApp",
     articles: 5,
     tags: ["Kids and safety", "Privacy and surveillance"],
     latest: "Meta settles child safety case for $17B",
@@ -129,7 +125,6 @@ export const companyCards = [
   {
     slug: "microsoft",
     name: "Microsoft",
-    also: "Azure, LinkedIn, Xbox",
     articles: 3,
     tags: ["Competition", "Workers"],
     latest: "Microsoft cloud licensing draws EU complaint",
