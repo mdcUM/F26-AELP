@@ -11,10 +11,6 @@ export function EntriesHeader({ total }: { total?: number }) {
             <span className="ml-3 font-normal text-muted-foreground">{total}</span>
           )}
         </h1>
-        <p className="text-sm text-muted-foreground">
-          Every news story, case, and report in the database. Search or filter to find one, then
-          open it to edit or publish.
-        </p>
       </div>
       <Link
         href="/admin/entries/new"
