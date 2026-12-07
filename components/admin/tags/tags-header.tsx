@@ -10,10 +10,6 @@ export function TagsHeader({ total }: { total?: number }) {
             <span className="ml-3 font-normal text-muted-foreground">{total}</span>
           )}
         </h1>
-        <p className="text-sm text-muted-foreground">
-          The issues entries are filed under. Add a tag here, then attach it to entries from the
-          entry editor.
-        </p>
       </div>
       <NewTagButton />
     </div>
