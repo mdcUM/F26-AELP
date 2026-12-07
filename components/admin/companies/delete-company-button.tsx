@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
+import { Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { deleteCompany } from "@/app/admin/companies/actions";
@@ -31,21 +32,35 @@ export function DeleteCompanyButton({ id, name }: { id: number; name: string }) 
 
   if (!confirming) {
     return (
-      <Button size="sm" variant="outline" onClick={() => setConfirming(true)}>
-        Delete
+      <Button
+        size="icon-sm"
+        variant="outline"
+        aria-label={`Delete ${name}`}
+        title="Delete"
+        className="text-[#B92E36] hover:text-[#B92E36]"
+        onClick={() => setConfirming(true)}
+      >
+        <Trash2 />
       </Button>
     );
   }
 
   return (
-    <span className="flex items-center gap-2">
-      <span className="text-xs text-muted-foreground">Delete {name}?</span>
-      <Button size="sm" variant="destructive" disabled={deleting} onClick={handleDelete}>
-        {deleting ? "Deleting..." : "Yes, delete"}
-      </Button>
-      <Button size="sm" variant="outline" disabled={deleting} onClick={() => setConfirming(false)}>
-        Cancel
-      </Button>
+    <span className="inline-flex items-center gap-2">
+      <span className="text-xs text-muted-foreground">Delete?</span>
+      <span className="flex gap-2">
+        <Button
+          size="sm"
+          className="bg-[#B92E36] text-white hover:bg-[#A8262E]"
+          disabled={deleting}
+          onClick={handleDelete}
+        >
+          {deleting ? "Deleting..." : "Yes, delete"}
+        </Button>
+        <Button size="sm" variant="outline" disabled={deleting} onClick={() => setConfirming(false)}>
+          Cancel
+        </Button>
+      </span>
     </span>
   );
 }
