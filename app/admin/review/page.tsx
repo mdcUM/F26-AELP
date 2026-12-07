@@ -42,10 +42,6 @@ function ReviewHeader({
             <span className="ml-3 font-normal text-muted-foreground">{total}</span>
           )}
         </h1>
-        <p className="text-sm text-muted-foreground">
-          Tips and reports submitted through the site. Open one to read it, leave internal notes,
-          and move it to the right pile.
-        </p>
       </div>
       <ReviewTabs current={current} counts={counts} />
     </div>
