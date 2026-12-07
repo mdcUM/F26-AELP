@@ -65,7 +65,8 @@ export function InviteEditor() {
       <div>
         <h2 className="text-lg font-semibold">Invite an editor</h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          They&apos;ll get an email to set their own password. You won&apos;t see it.
+          They&apos;ll get an email, or they can go to the Sign up page, enter this email, and choose
+          their own password. You won&apos;t see it.
         </p>
       </div>
       <div className="grid max-w-md gap-2">

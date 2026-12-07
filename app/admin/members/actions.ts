@@ -50,7 +50,7 @@ export async function inviteEditor(email: string, permissions: string[]): Promis
   const origin = (await headers()).get("origin") ?? "";
   const supabase = createAdminClient();
   const { data, error } = await supabase.auth.admin.inviteUserByEmail(address, {
-    redirectTo: `${origin}/auth/update-password`,
+    redirectTo: `${origin}/auth/sign-up`,
   });
   if (error) {
     const exists = /already|registered|exists/i.test(error.message);
@@ -58,7 +58,7 @@ export async function inviteEditor(email: string, permissions: string[]): Promis
   }
 
   const { error: accessError } = await supabase.auth.admin.updateUserById(data.user.id, {
-    app_metadata: { role: "editor", permissions: cleanPermissions(permissions) },
+    app_metadata: { role: "editor", permissions: cleanPermissions(permissions), setup: "pending" },
   });
   if (accessError) return { ok: false, message: accessError.message };
 

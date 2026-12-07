@@ -1,69 +1,115 @@
 "use client";
 
-import { cn } from "@/lib/utils";
-import { createClient } from "@/lib/supabase/client";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { finishSignUp, type SignUpResult } from "@/app/auth/sign-up/actions";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
+import {
+  AuthCard,
+  AuthError,
+  AuthLink,
+  authButtonClass,
+  authInputClass,
+} from "@/components/auth/auth-ui";
 
-export function SignUpForm({
-  className,
-  ...props
-}: React.ComponentPropsWithoutRef<"div">) {
+const MIN_PASSWORD = 8;
+
+export function SignUpForm() {
+  const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [repeatPassword, setRepeatPassword] = useState("");
-  const [error, setError] = useState<string | null>(null);
+  const [problem, setProblem] = useState<Exclude<SignUpResult, { ok: true }> | null>(null);
   const [isLoading, setIsLoading] = useState(false);
-  const router = useRouter();
 
-  const handleSignUp = async (e: React.SubmitEvent<HTMLFormElement>) => {
+  function fail(message: string) {
+    setProblem({ ok: false, reason: "invalid", message });
+  }
+
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const supabase = createClient();
-    setIsLoading(true);
-    setError(null);
+    setProblem(null);
+    if (password.length < MIN_PASSWORD) return fail(`Use at least ${MIN_PASSWORD} characters.`);
+    if (password !== repeatPassword) return fail("The passwords don't match.");
 
-    if (password !== repeatPassword) {
-      setError("Passwords do not match");
+    setIsLoading(true);
+    const result = await finishSignUp(email, password);
+    if (!result.ok) {
+      setProblem(result);
       setIsLoading(false);
       return;
     }
-
-    try {
-      const { error } = await supabase.auth.signUp({
-        email,
-        password,
-        options: {
-          emailRedirectTo: `${window.location.origin}/admin`,
-        },
-      });
-      if (error) throw error;
-      router.push("/auth/sign-up-success");
-    } catch (error: unknown) {
-      setError(error instanceof Error ? error.message : "An error occurred");
-    } finally {
-      setIsLoading(false);
-    }
-  };
+    router.push("/admin");
+    router.refresh();
+  }
 
   return (
-    <div className={cn("flex flex-col gap-6", className)} {...props}>
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-2xl">Sign up</CardTitle>
-          <CardDescription>We are currently not allowing signups through this method. Please contact us!</CardDescription>
-        </CardHeader>
-      </Card>
-    </div>
+    <AuthCard
+      eyebrow="New editor"
+      title="Set up your account"
+      description="Use the email the owner added you with, then choose a password."
+      footer={
+        <>
+          Already set up? <AuthLink href="/auth/login">Log in</AuthLink>
+        </>
+      }
+    >
+      <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-5">
+        <div className="grid gap-2">
+          <Label htmlFor="email">Email</Label>
+          <Input
+            id="email"
+            type="email"
+            autoComplete="email"
+            placeholder="name@example.org"
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            className={authInputClass}
+          />
+        </div>
+        <div className="grid gap-2">
+          <Label htmlFor="password">Password</Label>
+          <Input
+            id="password"
+            type="password"
+            autoComplete="new-password"
+            required
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            className={authInputClass}
+          />
+          <p className="text-xs text-muted-foreground">At least {MIN_PASSWORD} characters.</p>
+        </div>
+        <div className="grid gap-2">
+          <Label htmlFor="repeat-password">Confirm password</Label>
+          <Input
+            id="repeat-password"
+            type="password"
+            autoComplete="new-password"
+            required
+            value={repeatPassword}
+            onChange={(e) => setRepeatPassword(e.target.value)}
+            className={authInputClass}
+          />
+        </div>
+        {problem && (
+          <div className="flex flex-col gap-1">
+            <AuthError message={problem.message} />
+            {problem.reason === "already-set-up" && (
+              <p className="text-sm">
+                <AuthLink href="/auth/login">Log in</AuthLink> or{" "}
+                <AuthLink href="/auth/forgot-password">reset your password</AuthLink>
+              </p>
+            )}
+          </div>
+        )}
+        <Button type="submit" className={authButtonClass} disabled={isLoading || !email.trim()}>
+          {isLoading ? "Setting up..." : "Create account"}
+        </Button>
+      </form>
+    </AuthCard>
   );
 }

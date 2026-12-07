@@ -86,7 +86,7 @@ export async function listMembers({
         role,
         permissions,
         lastSignIn: user.last_sign_in_at ?? null,
-        pending: !user.last_sign_in_at,
+        pending: user.app_metadata?.setup === "pending",
       };
     })
     .filter(
