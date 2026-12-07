@@ -2,6 +2,8 @@ import { createClient } from "@/lib/supabase/server";
 import type { CompanyOption, EntryRecord, Tag } from "@/lib/types";
 
 export async function getEntry(id: number): Promise<EntryRecord | null> {
+  if (!Number.isInteger(id)) return null;
+
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("articles")
@@ -22,7 +24,7 @@ export async function getEntry(id: number): Promise<EntryRecord | null> {
     date: data.date ?? "",
     company_id: data.company_id,
     is_pinned: data.is_pinned ?? false,
-    status: data.status,
+    status: data.status ?? "draft",
     tag_ids: data.article_tags.map((t: { tag_id: number }) => t.tag_id),
   };
 }
