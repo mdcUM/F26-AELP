@@ -35,7 +35,7 @@ export function EntryEditor({
   const [saving, setSaving] = useState(false);
 
   function update<K extends keyof EntryInput>(key: K, value: EntryInput[K]) {
-    setEntry({ ...entry, [key]: value });
+    setEntry((prev) => ({ ...prev, [key]: value }));
   }
 
   async function save(newStatus: EntryStatus) {
