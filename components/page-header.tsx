@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { articleSettings } from "@/lib/mock-data";
+import { SiteLogo } from "./site-logo";
 
 export function PageHeader() {
   return (
@@ -7,21 +8,7 @@ export function PageHeader() {
       {/* logo bar */}
       <div className="w-full border-b border-border">
         <div className="mx-auto w-full max-w-6xl px-6 py-4">
-          <Link
-            href="/"
-            aria-label="American Economic Liberties Project home"
-            className="flex size-24 items-center bg-brand p-3 transition-opacity hover:opacity-90"
-          >
-            <span className="text-[9px] font-bold uppercase leading-[1.35] tracking-wide text-white">
-              American
-              <br />
-              Economic
-              <br />
-              Liberties
-              <br />
-              Project
-            </span>
-          </Link>
+          <SiteLogo/>
         </div>
       </div>
 
