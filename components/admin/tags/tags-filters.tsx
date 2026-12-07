@@ -62,7 +62,7 @@ export function TagsFilters({ maxEntries }: { maxEntries: number }) {
         <SelectTrigger aria-label="Usage" className="h-10! w-36 bg-card">
           <SelectValue />
         </SelectTrigger>
-        <SelectContent position="popper" className="w-(--radix-select-trigger-width) min-w-0">
+        <SelectContent position="popper" className="rounded-none [&_*]:rounded-none w-(--radix-select-trigger-width) min-w-0">
           <SelectItem value={ALL}>All tags</SelectItem>
           <SelectItem value="used">In use</SelectItem>
           <SelectItem value="unused">Unused</SelectItem>

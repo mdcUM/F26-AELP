@@ -47,12 +47,12 @@ export function NewTagButton() {
       }}
     >
       <PopoverTrigger asChild>
-        <Button className="h-10 shrink-0 gap-1.5 bg-[#c41f2c] px-4 text-white hover:bg-[#a51a25]">
+        <Button className="h-10 shrink-0 gap-1.5 bg-[#B92E36] px-4 text-white hover:bg-[#A8262E]">
           <Plus className="size-4" />
           New tag
         </Button>
       </PopoverTrigger>
-      <PopoverContent align="end" className="w-80 p-4">
+      <PopoverContent align="end" className="rounded-none [&_*]:rounded-none w-80 p-4">
         <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-3">
           <label htmlFor="new-tag-name" className="text-sm font-medium">
             Tag name <span className="text-destructive">*</span>
@@ -81,7 +81,7 @@ export function NewTagButton() {
             <Button
               type="submit"
               disabled={saving || !name.trim()}
-              className="bg-[#c41f2c] text-white hover:bg-[#a51a25]"
+              className="bg-[#B92E36] text-white hover:bg-[#A8262E]"
             >
               {saving ? "Adding..." : "Add tag"}
             </Button>

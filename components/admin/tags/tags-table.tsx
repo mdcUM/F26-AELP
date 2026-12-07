@@ -43,7 +43,7 @@ export function TagsTable({ tags, filtered, sorts, params }: Props) {
   return (
     <div className="overflow-x-auto">
       <table className="w-full text-left text-sm">
-        <thead className="border-b bg-muted/40 text-xs text-muted-foreground">
+        <thead className="border-b bg-muted/40 text-[11px] tracking-[0.12em] text-muted-foreground uppercase">
           <tr>
             <SortHeader {...header} column="name" label="Tag" />
             <th className="px-4 py-3 font-medium">Slug</th>

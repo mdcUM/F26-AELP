@@ -38,7 +38,7 @@ export function NumberRangeFilter({
           <ChevronDown className="text-muted-foreground" />
         </Button>
       </PopoverTrigger>
-      <PopoverContent align="start" className="flex w-64 flex-col gap-4 p-4">
+      <PopoverContent align="start" className="rounded-none [&_*]:rounded-none flex w-64 flex-col gap-4 p-4">
         <span className="text-sm font-medium">Number of {noun}</span>
         <div className="grid grid-cols-2 gap-3">
           <NumberBound
@@ -138,7 +138,7 @@ export function DateRangeFilter({
           <ChevronDown className="text-muted-foreground" />
         </Button>
       </PopoverTrigger>
-      <PopoverContent align="start" className="flex w-80 flex-col gap-4 p-4">
+      <PopoverContent align="start" className="rounded-none [&_*]:rounded-none flex w-80 flex-col gap-4 p-4">
         <span className="text-sm font-medium">Date added</span>
         <div className="grid grid-cols-2 gap-3">
           <DateBound

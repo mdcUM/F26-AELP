@@ -58,7 +58,7 @@ async function TagsContent({ searchParams }: Props) {
     <div className="flex flex-col gap-6">
       <TagsHeader total={total} />
       <TagsFilters maxEntries={maxEntries} />
-      <div className="overflow-hidden rounded-xl border bg-card">
+      <div className="overflow-hidden border bg-card">
         <TagsTable tags={rows} filtered={filtered} sorts={sorts} params={params} />
       </div>
       <TagsPagination page={page} pageSize={TAGS_PAGE_SIZE} total={total} params={params} />
@@ -70,7 +70,7 @@ function TagsSkeleton() {
   return (
     <div className="flex flex-col gap-6">
       <TagsHeader />
-      <div className="rounded-xl border bg-card p-6 text-sm text-muted-foreground">
+      <div className="border bg-card p-6 text-sm text-muted-foreground">
         Loading tags...
       </div>
     </div>

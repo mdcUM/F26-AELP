@@ -79,7 +79,7 @@ export function TagRow({ tag }: { tag: Tag }) {
             {error && <span className="text-xs text-destructive">{error}</span>}
           </form>
         ) : (
-          <span className={`rounded-md px-2 py-0.5 text-xs font-medium ${tagColor(tag.id)}`}>
+          <span className={`px-2 py-0.5 text-xs font-medium ${tagColor(tag.id)}`}>
             {tag.name}
           </span>
         )}
@@ -98,7 +98,7 @@ export function TagRow({ tag }: { tag: Tag }) {
       </td>
       <td className="px-4 py-3.5 whitespace-nowrap">{formatDate(tag.createdAt)}</td>
       <td className="px-4 py-3.5">
-        <div className="flex items-center justify-end gap-1">
+        <div className="flex items-center justify-end gap-2">
           {mode === "edit" && (
             <>
               <Button
@@ -109,7 +109,7 @@ export function TagRow({ tag }: { tag: Tag }) {
                     ? cancelEdit()
                     : run(() => saveTag(tag.id, name), `Renamed to ${name.trim()}`)
                 }
-                className="bg-[#c41f2c] text-white hover:bg-[#a51a25]"
+                className="bg-[#B92E36] text-white hover:bg-[#A8262E]"
               >
                 {busy ? "Saving..." : "Save"}
               </Button>
@@ -123,11 +123,11 @@ export function TagRow({ tag }: { tag: Tag }) {
               <span className="text-xs whitespace-nowrap text-muted-foreground">
                 {tag.entryCount > 0
                   ? `Remove from ${tag.entryCount} ${tag.entryCount === 1 ? "entry" : "entries"}?`
-                  : `Delete ${tag.name}?`}
+                  : "Delete?"}
               </span>
               <Button
                 size="sm"
-                variant="destructive"
+                className="bg-[#B92E36] text-white hover:bg-[#A8262E]"
                 disabled={busy}
                 onClick={() => run(() => deleteTag(tag.id), `Deleted ${tag.name}`)}
               >
@@ -141,20 +141,20 @@ export function TagRow({ tag }: { tag: Tag }) {
           {mode === "view" && (
             <>
               <Button
-                size="icon"
-                variant="ghost"
+                size="sm"
+                variant="outline"
                 aria-label={`Edit ${tag.name}`}
-                title="Edit"
                 onClick={() => setMode("edit")}
               >
                 <Pencil />
+                Edit
               </Button>
               <Button
-                size="icon"
-                variant="ghost"
+                size="icon-sm"
+                variant="outline"
                 aria-label={`Delete ${tag.name}`}
                 title="Delete"
-                className="text-[#c41f2c] hover:bg-red-50 hover:text-[#a51a25]"
+                className="text-[#B92E36] hover:text-[#B92E36]"
                 onClick={() => setMode("delete")}
               >
                 <Trash2 />
