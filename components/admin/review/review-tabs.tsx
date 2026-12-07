@@ -1,36 +1,43 @@
 import Link from "next/link";
 
-const tabs = [
+export const REVIEW_TABS = [
   { label: "New", status: "new" },
-  { label: "Follow Up", status: "follow-up" },
+  { label: "Follow up", status: "follow-up" },
   { label: "Reviewed", status: "reviewed" },
   { label: "Spam", status: "spam" },
   { label: "All", status: "all" },
 ];
 
-
-
-export function ReviewTabs({ current, counts}: { current: string ; counts?: Record<string, number>}) {
+export function ReviewTabs({
+  current,
+  counts,
+}: {
+  current: string;
+  counts?: Record<string, number>;
+}) {
   return (
-    <div className="mt-4 flex gap-0.5">
-      {tabs.map((tab) => {
+    <nav aria-label="Submission status" className="flex border-b">
+      {REVIEW_TABS.map((tab) => {
         const count = counts?.[tab.status];
         const active = tab.status === current;
         return (
           <Link
             key={tab.status}
             href={`/admin/review?status=${tab.status}`}
-            className={`flex items-center gap-1.5 px-4 py-2.5 text-sm ${
+            aria-current={active ? "page" : undefined}
+            className={`-mb-px flex items-center gap-2 border-b-[3px] px-4 py-2.5 text-[11px] font-medium uppercase tracking-[0.12em] transition-colors ${
               active
-                ? "bg-white font-medium text-[#141A2E]"
-                : "text-white/75 hover:text-white"
+                ? "border-[#B92E36] text-foreground"
+                : "border-transparent text-muted-foreground hover:text-foreground"
             }`}
           >
             {tab.label}
             {count !== undefined && (
               <span
-                className={`px-1.5 text-[10px] font-medium text-white ${
-                  tab.status === "new" ? "bg-[#c41f2c]" : "bg-[#6B7080]"
+                className={`min-w-5 px-1.5 py-px text-center text-[10px] tabular-nums ${
+                  tab.status === "new" && count > 0
+                    ? "bg-[#B92E36] text-white"
+                    : "bg-muted text-muted-foreground"
                 }`}
               >
                 {count}
@@ -39,6 +46,6 @@ export function ReviewTabs({ current, counts}: { current: string ; counts?: Reco
           </Link>
         );
       })}
-    </div>
+    </nav>
   );
 }
