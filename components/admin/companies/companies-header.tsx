@@ -11,10 +11,6 @@ export function CompaniesHeader({ total }: { total?: number }) {
             <span className="ml-3 font-normal text-muted-foreground">{total}</span>
           )}
         </h1>
-        <p className="text-sm text-muted-foreground">
-          Every company profile on the public site. Search to find one, then open it to edit its
-          intro, publications, issue notes, and pinned entries.
-        </p>
       </div>
       <Link
         href="/admin/companies/new"
