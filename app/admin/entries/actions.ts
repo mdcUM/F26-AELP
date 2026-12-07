@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { createClient } from "@/lib/supabase/server";
+import { checkPermission } from "@/lib/admin/access";
 import { validateEntry, type EntryErrors } from "@/lib/entries/validation";
 import type { EntryInput, EntryStatus } from "@/lib/types";
 
@@ -18,8 +18,8 @@ export async function saveEntry(
   const errors = validateEntry(input, status);
   if (Object.keys(errors).length > 0) return { ok: false, errors };
 
-  const { data: auth } = await (await createClient()).auth.getClaims();
-  if (!auth) return { ok: false, message: "Your session expired. Sign in again." };
+  const denied = await checkPermission(id ? "entries.edit" : "entries.create");
+  if (denied) return denied;
 
   const supabase = createAdminClient();
 
@@ -59,11 +59,12 @@ export async function saveEntry(
   return { ok: true, id: articleId };
 }
 
-export type DeleteEntryResult = { ok: true } | { ok: false; message: string };
+export type DeleteEntryResult =
+  { ok: true } | { ok: false; message: string; sessionExpired?: boolean };
 
 export async function deleteEntry(id: number): Promise<DeleteEntryResult> {
-  const { data: auth } = await (await createClient()).auth.getClaims();
-  if (!auth) return { ok: false, message: "Your session expired. Sign in again." };
+  const denied = await checkPermission("entries.edit");
+  if (denied) return denied;
 
   const supabase = createAdminClient();
 

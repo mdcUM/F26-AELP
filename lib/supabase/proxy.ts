@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { hasEnvVars } from "../utils";
+import { readAccess, routePermission } from "@/lib/admin/permissions";
 
 export async function updateSession(request: NextRequest) {
   let supabaseResponse = NextResponse.next({
@@ -61,6 +62,20 @@ export async function updateSession(request: NextRequest) {
     url.searchParams.set("next", next);
 
     return NextResponse.redirect(url);
+  }
+
+  const required = isProtectedPath ? routePermission(request.nextUrl.pathname) : null;
+  if (required) {
+    const { data: fresh } = await supabase.auth.getUser();
+    const { permissions } = readAccess(fresh.user?.app_metadata);
+    if (!permissions.includes(required)) {
+      const url = request.nextUrl.clone();
+      url.pathname = "/admin/no-access";
+      url.search = "";
+      const redirect = NextResponse.redirect(url);
+      supabaseResponse.cookies.getAll().forEach((cookie) => redirect.cookies.set(cookie));
+      return redirect;
+    }
   }
 
   // IMPORTANT: You *must* return the supabaseResponse object as it is.
