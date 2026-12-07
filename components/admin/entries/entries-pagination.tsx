@@ -11,7 +11,8 @@ type Props = {
 };
 
 export function EntriesPagination({ page, pageSize, total, params }: Props) {
-  const totalPages = Math.max(1, Math.ceil(total / pageSize));
+  const totalPages = Math.ceil(total / pageSize);
+  if (totalPages <= 1) return null;
   const href = (p: number) => entriesHref(params, { page: p > 1 ? String(p) : undefined });
 
   return (
@@ -37,7 +38,7 @@ function PageLink({ href, children }: { href: string | null; children: React.Rea
   const className = buttonVariants({ variant: "outline" });
   if (!href) {
     return (
-      <span className={`${className} pointer-events-none opacity-50`} aria-disabled>
+      <span className={`${className} cursor-not-allowed opacity-50`} aria-disabled>
         {children}
       </span>
     );

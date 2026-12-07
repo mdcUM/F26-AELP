@@ -1,10 +1,10 @@
-import { createAdminClient } from "@/lib/supabase/admin";
+import { createClient } from "@/lib/supabase/server";
 import type { CompanyOption, EntryRecord, EntryStatus, Tag } from "@/lib/types";
 
 export async function getEntry(id: number): Promise<EntryRecord | null> {
   if (!Number.isInteger(id)) return null;
 
-  const supabase = createAdminClient();
+  const supabase = await createClient();
   const { data, error } = await supabase
     .from("articles")
     .select(
@@ -30,14 +30,14 @@ export async function getEntry(id: number): Promise<EntryRecord | null> {
 }
 
 export async function listCompanyOptions(): Promise<CompanyOption[]> {
-  const supabase = createAdminClient();
+  const supabase = await createClient();
   const { data, error } = await supabase.from("companies").select("id, name").order("name");
   if (error) throw error;
   return data;
 }
 
 export async function listTags(): Promise<Tag[]> {
-  const supabase = createAdminClient();
+  const supabase = await createClient();
   const { data, error } = await supabase.from("tags").select("id, name").order("name");
   if (error) throw error;
   return data;
@@ -93,7 +93,7 @@ export type EntryListRow = {
 export async function listEntries(
   filters: EntryListFilters,
 ): Promise<{ rows: EntryListRow[]; total: number }> {
-  const supabase = createAdminClient();
+  const supabase = await createClient();
   const page = Math.max(1, filters.page ?? 1);
   const from = (page - 1) * ENTRIES_PAGE_SIZE;
 
@@ -122,8 +122,14 @@ export async function listEntries(
     query = query.in("id", tagged.map((t) => t.article_id));
   }
 
+  // Headline and company sorts win; date only breaks ties between them.
+  const sorts = filters.sorts ?? DEFAULT_SORTS;
+  const ordered = [
+    ...sorts.filter((s) => s.column !== "date"),
+    sorts.find((s) => s.column === "date") ?? DEFAULT_SORTS[0],
+  ];
   const sortColumns = { date: "date", headline: "headline", company: "companies(name)" };
-  for (const sort of filters.sorts ?? DEFAULT_SORTS) {
+  for (const sort of ordered) {
     query = query.order(sortColumns[sort.column], {
       ascending: sort.dir === "asc",
       nullsFirst: false,
