@@ -29,32 +29,35 @@ import {
 } from "@/components/ui/select";
 import { ArticleList } from "@/components/article-list";
 
+import Link from "next/link";
+import { SiteFooter } from "@/components/page-footer";
+
+
 export default function Home() {
 
   return (
     <main className="min-h-screen flex flex-col items-center">
       <PageHeader />
 
-      <div className="w-full max-w-5xl px-6 pb-16">
+      <div className="w-full max-w-5xl px-6 pb-8">
         <Suspense fallback={<p className="mt-8 text-center text-sm text-muted-foreground">Loading…</p>}>
           <HomeTabs />
         </Suspense>
+
+        <div className="mt-10 flex flex-wrap items-center justify-between gap-2 bg-[#F4F2EE] px-5 py-4 dark:bg-white/5">
+          <span className="text-sm text-muted-foreground">
+            Seen something that should be here?
+          </span>
+          <Link
+            href="/submit"
+            className="text-[10px] font-medium uppercase tracking-[0.14em] text-brand hover:underline"
+          >
+            Report a potential monopoly →
+          </Link>
+        </div>
       </div>
 
-      <footer className="w-full flex items-center justify-center border-t mx-auto text-center text-xs gap-8 py-16">
-        <p>
-          Powered by{" "}
-          <a
-            href="https://supabase.com/?utm_source=create-next-app&utm_medium=template&utm_term=nextjs"
-            target="_blank"
-            className="font-bold hover:underline"
-            rel="noreferrer"
-          >
-            Supabase
-          </a>
-        </p>
-        <ThemeSwitcher />
-      </footer>
+      <SiteFooter />
     </main>
   );
 }

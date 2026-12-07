@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, useRef } from "react";
 import { Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -30,7 +30,7 @@ const MONTHS = [
   "NOV",
   "DEC",
 ];
-const PAGE_SIZE = articleSettings.pageSize;
+const PAGE_SIZE = 10;
 
 export function ArticleList({ articles }: { articles: PublicArticle[] }) {
   const [company, setCompany] = useState("all");
@@ -74,13 +74,17 @@ const filtered = useMemo(() => {
   const current = Math.min(page, pages);
   const start = (current - 1) * PAGE_SIZE;
   const slice = filtered.slice(start, start + PAGE_SIZE);
+  const listTop = useRef<HTMLDivElement>(null);
   const goTo = (n: number) => {
     setPage(n);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    listTop.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
+  const pageBtn =
+  "border border-navy bg-navy px-3 py-2 text-[10px] font-medium uppercase tracking-[0.14em] text-white disabled:border-border disabled:bg-transparent disabled:text-muted-foreground dark:border-white/15 dark:bg-white/15";
+
   return (
-    <div className="flex flex-col gap-4">
+    <div ref={listTop} className="flex scroll-mt-6 flex-col gap-4">
       {/* search */}
       <div className="relative">
         <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2" />
@@ -90,7 +94,7 @@ const filtered = useMemo(() => {
             setQuery(e.target.value);
             setPage(1);
           }}
-          placeholder={articleSettings.searchPlaceholder}
+          placeholder="Search keywords, tags, or companies"
           className="h-11 rounded-none border-navy pl-10 text-sm dark:border-white/30"
         />
       </div>
@@ -198,46 +202,35 @@ const filtered = useMemo(() => {
       </ol>
 
       {/* pagination */}
-      {filtered.length > PAGE_SIZE && (
-        <nav
-          className="flex items-center justify-between"
-          aria-label="Pagination"
-        >
-          <span className="text-xs text-muted-foreground">
-            Page {current} of {pages}
-          </span>
-          <div className="flex gap-2">
-            <Button
-              size="sm"
-              variant="outline"
-              className="h-8 rounded-none text-xs"
-              disabled={current <= 1}
-              onClick={() => goTo(current - 1)}
-            >
-              ← Back
-            </Button>
+      {pages > 1 && (
+        <nav aria-label="Pagination" className="flex items-center gap-3 pt-2">
+          <button onClick={() => goTo(current - 1)} disabled={current <= 1} className={pageBtn}>
+            ← Previous
+          </button>
+
+          <div className="flex flex-1 items-center justify-center gap-3">
             {Array.from({ length: pages }, (_, i) => i + 1).map((n) => (
-              <Button
+              <button
                 key={n}
-                size="sm"
-                variant={n === current ? "default" : "outline"}
-                className="h-8 min-w-8 rounded-none text-xs"
-                aria-current={n === current ? "page" : undefined}
                 onClick={() => goTo(n)}
+                aria-current={n === current ? "page" : undefined}
+                className={`px-1 text-xs font-medium ${
+                  n === current
+                    ? "border-b-2 border-brand text-brand"
+                    : "text-foreground hover:text-brand"
+                }`}
               >
                 {n}
-              </Button>
+              </button>
             ))}
-            <Button
-              size="sm"
-              variant="outline"
-              className="h-8 rounded-none text-xs"
-              disabled={current >= pages}
-              onClick={() => goTo(current + 1)}
-            >
-              Next →
-            </Button>
+            <span className="ml-1 text-[11px] text-muted-foreground">
+              Page {current} of {pages}
+            </span>
           </div>
+
+          <button onClick={() => goTo(current + 1)} disabled={current >= pages} className={pageBtn}>
+            Next →
+          </button>
         </nav>
       )}
     </div>
