@@ -1,6 +1,12 @@
 import { tagStyles, type CompanyCardData } from "@/lib/mock-data";
 
-export function CompanyCard({ c }: { c: CompanyCardData }) {
+export function CompanyCard({
+  c,
+  onTagClick,
+}: {
+  c: CompanyCardData;
+  onTagClick?: (tag: string) => void;
+}) {
   return (
     <div className="flex min-h-[250px] flex-col border border-border bg-card p-5 dark:bg-white/5">
       <div className="flex items-baseline justify-between">
@@ -11,13 +17,13 @@ export function CompanyCard({ c }: { c: CompanyCardData }) {
 
       <div className="mt-4 flex flex-wrap gap-1.5">
         {c.tags.map((t) => (
-          <span
+          <button
             key={t}
-            className={`inline-flex items-center gap-1.5 px-2 py-0.5 text-[10px] font-medium ${tagStyles[t]}`}
+            onClick={() => onTagClick?.(t)}
+            className="inline-flex items-center gap-1.5 bg-gray-100 px-2 py-0.5 text-[9px] font-medium text-gray-800 hover:bg-gray-300 dark:bg-white/15 dark:text-white"
           >
-            <i className="size-1 rounded-full" />
             {t}
-          </span>
+          </button>
         ))}
       </div>
 

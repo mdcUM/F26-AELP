@@ -21,7 +21,7 @@ export function TagFilter({
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className="flex h-9 w-[180px] items-center justify-between border border-input bg-transparent px-3 text-xs dark:border-white/20">
+      <DropdownMenuTrigger className="flex h-8 w-[180px] items-center justify-between border border-input bg-transparent px-3 text-xs dark:border-white/20">
         {label}
         <ChevronDown className="size-4 opacity-50" />
       </DropdownMenuTrigger>
