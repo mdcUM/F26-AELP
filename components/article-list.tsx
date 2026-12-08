@@ -32,6 +32,14 @@ const MONTHS = [
   "NOV",
   "DEC",
 ];
+function domainOf(url: string) {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return "source";
+  }
+}
+
 const PAGE_SIZE = 10;
 
 export function ArticleList({ articles }: { articles: PublicArticle[] }) {
@@ -91,7 +99,9 @@ const filtered = useMemo(() => {
   const listTop = useRef<HTMLDivElement>(null);
   const goTo = (n: number) => {
     setPage(n);
-    listTop.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    requestAnimationFrame(() => {
+      listTop.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
   };
 
   const pageBtn =
@@ -168,7 +178,7 @@ const filtered = useMemo(() => {
               setTags(tags.filter((n) => n !== t));
               setPage(1);
             }}
-            className={"inline-flex items-center gap-1.5 bg-muted px-2 py-0.5 text-[9px] text-black font-medium hover:opacity-80"}
+            className="inline-flex items-center gap-1.5 bg-gray-100 px-2 py-0.5 text-[9px] font-medium text-gray-800 hover:bg-gray-300 dark:bg-white/15 dark:text-white"
           >
             {t} ×
           </button>
@@ -198,7 +208,7 @@ const filtered = useMemo(() => {
           return (
             <li
               key={a.id}
-              className="grid grid-cols-[66px_minmax(0,1fr)] gap-x-5 border-b border-border py-5"
+              className="grid grid-cols-[66px_minmax(0,1fr)] gap-x-5 border-b border-border py-3.5"
             >
               <div className="pt-0.5 text-[10px] leading-tight text-muted-foreground">
                 <b className="block text-[11px] font-bold text-foreground">
@@ -224,14 +234,14 @@ const filtered = useMemo(() => {
                         if (!tags.includes(t.name)) setTags([...tags, t.name]);
                         setPage(1);
                       }}
-                      className={`inline-flex items-center gap-1.5 px-2 py-0.5 text-[9px] font-medium hover:opacity-80 ${tagStyles[t.name] ?? "bg-muted"}`}
+                      className="inline-flex items-center gap-1.5 bg-gray-100 px-2 py-0.5 text-[9px] font-medium text-gray-800 hover:bg-gray-300 dark:bg-white/15 dark:text-white"
                     >
                       {t.name}
                     </button>
                   ))}
                 </div>
 
-                <h2 className="mb-2 text-xl font-extrabold leading-tight">
+                <h2 className="mb-0.5 text-xl font-extrabold leading-tight">
                   <a
                     href={a.source_link}
                     target="_blank"
@@ -244,6 +254,16 @@ const filtered = useMemo(() => {
                 <p className="max-w-[870px] text-xs leading-relaxed text-muted-foreground [overflow-wrap:anywhere]">
                   {a.summary}
                 </p>
+                  {a.source_link && (
+                  <a
+                    href={a.source_link}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-2.5 inline-block text-[9px] font-bold uppercase tracking-wider text-brand hover:underline"
+                  >
+                    Reported by {domainOf(a.source_link)} ↗
+                  </a>
+                )}
               </div>
             </li>
           );
