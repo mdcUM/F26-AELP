@@ -7,6 +7,7 @@ import { SiteNav } from "@/components/site_navigation";
 import { PageHeader } from "@/components/page-header";
 
 import { listPublishedArticles } from "@/lib/articles/queries";
+
 import { CompanyCard } from "@/components/company-card";
 //import { CompanyFilter } from "@/components/company-filter";
 //import { companyCards } from "@/lib/mock-data";
