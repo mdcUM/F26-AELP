@@ -32,7 +32,7 @@ export function CompanyTab({ companies }: { companies: CompanyCardData[] }) {
         <Input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search companies (e.g. Amazon, Meta, Google)"
+          placeholder="Search companies"
           className="h-11 rounded-none border-navy pl-10 text-sm dark:border-white/30"
         />
       </div>
@@ -40,8 +40,7 @@ export function CompanyTab({ companies }: { companies: CompanyCardData[] }) {
       {/* count + sort */}
       <div className="flex items-center justify-between">
         <span className="text-xs text-muted-foreground">
-          {visible.length} companies ·{" "}
-          {visible.reduce((n, c) => n + c.articles, 0)} articles
+          {}
         </span>
         <Select value={sort} onValueChange={setSort}>
           <SelectTrigger className="h-9 w-[170px] rounded-none text-xs">

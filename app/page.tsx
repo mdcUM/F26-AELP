@@ -73,10 +73,10 @@ async function HomeTabs() {
     <Tabs defaultValue="articles" className="flex w-full flex-col gap-6">
       <TabsList variant="line" className="mt-8 self-center">
         <TabsTrigger value="articles">
-          Articles <span>{articles.length}</span>
+          Articles
         </TabsTrigger>
         <TabsTrigger value="companies">
-          Companies <span>{companies.length}</span>
+          Companies
         </TabsTrigger>
       </TabsList>
 
