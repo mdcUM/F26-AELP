@@ -7,9 +7,6 @@ export function CompanyCard({ c }: { c: CompanyCardData }) {
         <h3 className="text-2xl font-black uppercase tracking-tight text-navy dark:text-white">
           {c.name}
         </h3>
-        <span className="text-[11px] text-muted-foreground">
-          {c.articles} articles
-        </span>
       </div>
 
       <div className="mt-4 flex flex-wrap gap-1.5">

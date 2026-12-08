@@ -12,9 +12,11 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { CompanyFilter } from "@/components/company-filter";
+import { TagFilter } from "@/components/tag-filter";
 
 import { articleSettings, tagStyles } from "@/lib/mock-data";
 import type { PublicArticle } from "@/lib/articles/queries";
+import Link from "next/link";
 
 const MONTHS = [
   "JAN",
@@ -37,6 +39,7 @@ export function ArticleList({ articles }: { articles: PublicArticle[] }) {
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState("new");
   const [page, setPage] = useState(1);
+  const [tags, setTags] = useState<string[]>([]);
 
 const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -44,6 +47,7 @@ const filtered = useMemo(() => {
       .filter(
         (a) => company === "all" || (a.company?.name ?? "").toLowerCase() === company,
       )
+      .filter((a) => tags.length === 0 || a.tags.some((t) => tags.includes(t.name)))
       .filter(
         (a) =>
           !q ||
@@ -57,7 +61,7 @@ const filtered = useMemo(() => {
           ? (b.date ?? "").localeCompare(a.date ?? "")
           : (a.date ?? "").localeCompare(b.date ?? ""),
       );
-  }, [articles, company, query, sort]);
+  }, [articles, company, query, sort, tags]);
 
   const companyOptions = useMemo(() => {
     const counts = new Map<string, number>();
@@ -67,6 +71,16 @@ const filtered = useMemo(() => {
     return [...counts]
       .sort((x, y) => x[0].localeCompare(y[0]))
       .map(([name, count]) => ({ value: name.toLowerCase(), label: name, count }));
+  }, [articles]);
+
+  const tagOptions = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const a of articles) {
+      for (const t of a.tags) counts.set(t.name, (counts.get(t.name) ?? 0) + 1);
+    }
+    return [...counts]
+      .sort((x, y) => x[0].localeCompare(y[0]))
+      .map(([name, count]) => ({ name, count }));
   }, [articles]);
 
 
@@ -101,15 +115,25 @@ const filtered = useMemo(() => {
 
       {/* chips + sort */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <CompanyFilter
-          total={articles.length}
-          value={company}
-          onValueChange={(v) => {
-            setCompany(v);
-            setPage(1);
-          }}
-          options={companyOptions}
-        />
+        <div className="flex flex-wrap items-center gap-3">
+          <CompanyFilter
+            total={articles.length}
+            options={companyOptions}
+            value={company}
+            onValueChange={(v) => {
+              setCompany(v);
+              setPage(1);
+            }}
+          />
+          <TagFilter
+            options={tagOptions}
+            selected={tags}
+            onChange={(v) => {
+              setTags(v);
+              setPage(1);
+            }}
+          />
+        </div>
         <Select
           value={sort}
           onValueChange={(v) => {
@@ -120,18 +144,36 @@ const filtered = useMemo(() => {
           <SelectTrigger className="h-9 w-[170px] rounded-none text-xs dark:border-white/20">
             <SelectValue />
           </SelectTrigger>
-          <SelectContent>
+          <SelectContent
+              position="popper"
+              sideOffset={4}
+              className="w-(--radix-select-trigger-width) min-w-0 rounded-none"
+            >
             <SelectItem value="new">Sort: Newest first</SelectItem>
             <SelectItem value="old">Sort: Oldest first</SelectItem>
           </SelectContent>
         </Select>
       </div>
 
-      <p className="text-xs text-muted-foreground">
-        {filtered.length
-          ? `Showing ${start + 1}–${start + slice.length} of ${filtered.length} articles`
-          : "Showing 0 articles"}
-      </p>
+      <div className="flex items-center gap-3 text-xs text-muted-foreground">
+        <span>
+          {filtered.length
+            ? `Showing ${start + 1}–${start + slice.length} of ${filtered.length} articles`
+            : "Showing 0 articles"}
+        </span>
+        {tags.map((t) => (
+          <button
+            key={t}
+            onClick={() => {
+              setTags(tags.filter((n) => n !== t));
+              setPage(1);
+            }}
+            className={"inline-flex items-center gap-1.5 bg-muted px-2 py-0.5 text-[9px] text-black font-medium hover:opacity-80"}
+          >
+            {t} ×
+          </button>
+        ))}
+      </div>
 
       {/* list */}
       <ol className="border-t border-border">
@@ -144,6 +186,7 @@ const filtered = useMemo(() => {
                 setCompany("all");
                 setQuery("");
                 setPage(1);
+                setTags([]);
               }}
             >
               Clear filters
@@ -167,18 +210,24 @@ const filtered = useMemo(() => {
               <div>
                 <div className="mb-2.5 flex flex-wrap items-center gap-x-2 gap-y-1.5">
                   {a.company && (
-                    <span className="bg-navy px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-white dark:bg-white/15">
+                    <Link
+                      href={`/companies/${a.company.id}`}
+                      className="bg-navy px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-white hover:opacity-80 dark:bg-white/15"
+                    >
                       {a.company.name}
-                    </span>
+                    </Link>
                   )}
                   {a.tags.map((t) => (
-                    <span
+                    <button
                       key={t.id}
-                      className={`inline-flex items-center gap-1.5 px-2 py-0.5 text-[9px] font-medium ${tagStyles[t.name] ?? "bg-muted"}`}
+                      onClick={() => {
+                        if (!tags.includes(t.name)) setTags([...tags, t.name]);
+                        setPage(1);
+                      }}
+                      className={`inline-flex items-center gap-1.5 px-2 py-0.5 text-[9px] font-medium hover:opacity-80 ${tagStyles[t.name] ?? "bg-muted"}`}
                     >
-                      <i className="size-1 rounded-full" />
                       {t.name}
-                    </span>
+                    </button>
                   ))}
                 </div>
 
