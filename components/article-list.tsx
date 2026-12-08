@@ -188,7 +188,7 @@ const filtered = useMemo(() => {
                     {a.headline}
                   </a>
                 </h2>
-                <p className="max-w-[560px] text-xs leading-relaxed text-muted-foreground">
+                <p className="max-w-[560px] text-xs leading-relaxed text-muted-foreground [overflow-wrap:anywhere]">
                   {a.summary}
                 </p>
               </div>
