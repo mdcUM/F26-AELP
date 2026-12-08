@@ -1,14 +1,15 @@
 "use client";
 
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import { companyFilters } from "@/lib/mock-data";
 
 export function CompanyFilter({
   total,
+  options,
   value = "all",
   onValueChange,
 }: {
   total: number;
+  options: { value: string; label: string; count: number }[];
   value?: string;
   onValueChange?: (v: string) => void;
 }) {
@@ -25,7 +26,7 @@ export function CompanyFilter({
         All companies{" "}
         <span className="ml-1.5 font-normal opacity-60">{total}</span>
       </ToggleGroupItem>
-      {companyFilters.map((c) => (
+      {options.map((c) =>  (
         <ToggleGroupItem key={c.value} value={c.value}>
           {c.label}{" "}
           <span className="ml-1.5 font-normal opacity-60">{c.count}</span>

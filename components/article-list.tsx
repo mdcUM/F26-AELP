@@ -12,7 +12,9 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { CompanyFilter } from "@/components/company-filter";
-import { articleFeed, articleSettings, tagStyles } from "@/lib/mock-data";
+
+import { articleSettings, tagStyles } from "@/lib/mock-data";
+import type { PublicArticle } from "@/lib/articles/queries";
 
 const MONTHS = [
   "JAN",
@@ -30,30 +32,43 @@ const MONTHS = [
 ];
 const PAGE_SIZE = articleSettings.pageSize;
 
-export function ArticleList() {
+export function ArticleList({ articles }: { articles: PublicArticle[] }) {
   const [company, setCompany] = useState("all");
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState("new");
   const [page, setPage] = useState(1);
 
-  const filtered = useMemo(() => {
+const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return articleFeed
-      .filter((a) => company === "all" || a.company.toLowerCase() === company)
+    return articles
+      .filter(
+        (a) => company === "all" || (a.company?.name ?? "").toLowerCase() === company,
+      )
       .filter(
         (a) =>
           !q ||
-          [a.title, a.company, a.topic, a.type, a.source, ...a.summary]
+          [a.headline, a.company?.name, a.summary, ...a.tags.map((t) => t.name)]
             .join(" ")
             .toLowerCase()
             .includes(q),
       )
       .sort((a, b) =>
         sort === "new"
-          ? b.date.localeCompare(a.date)
-          : a.date.localeCompare(b.date),
+          ? (b.date ?? "").localeCompare(a.date ?? "")
+          : (a.date ?? "").localeCompare(b.date ?? ""),
       );
-  }, [company, query, sort]);
+  }, [articles, company, query, sort]);
+
+  const companyOptions = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const a of articles) {
+      if (a.company) counts.set(a.company.name, (counts.get(a.company.name) ?? 0) + 1);
+    }
+    return [...counts]
+      .sort((x, y) => x[0].localeCompare(y[0]))
+      .map(([name, count]) => ({ value: name.toLowerCase(), label: name, count }));
+  }, [articles]);
+
 
   const pages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const current = Math.min(page, pages);
@@ -83,12 +98,13 @@ export function ArticleList() {
       {/* chips + sort */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <CompanyFilter
-          total={articleFeed.length}
+          total={articles.length}
           value={company}
           onValueChange={(v) => {
             setCompany(v);
             setPage(1);
           }}
+          options={companyOptions}
         />
         <Select
           value={sort}
@@ -131,7 +147,7 @@ export function ArticleList() {
           </li>
         )}
         {slice.map((a) => {
-          const [y, m, d] = a.date.split("-");
+          const [y, m, d] = (a.date ?? "").split("-");
           return (
             <li
               key={a.id}
@@ -146,41 +162,35 @@ export function ArticleList() {
 
               <div>
                 <div className="mb-2.5 flex flex-wrap items-center gap-x-2 gap-y-1.5">
-                  <span className="bg-navy px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-white dark:bg-white/15">
-                    {a.company}
-                  </span>
-                  <span
-                    className={`inline-flex items-center gap-1.5 px-2 py-0.5 text-[9px] font-medium ${tagStyles[a.topic]}`}
-                  >
-                    <i className="size-1 rounded-full" />
-                    {a.topic}
-                  </span>
-                  <span className="text-[10px] text-muted-foreground">
-                    {a.type}
-                  </span>
+                  {a.company && (
+                    <span className="bg-navy px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-white dark:bg-white/15">
+                      {a.company.name}
+                    </span>
+                  )}
+                  {a.tags.map((t) => (
+                    <span
+                      key={t.id}
+                      className={`inline-flex items-center gap-1.5 px-2 py-0.5 text-[9px] font-medium ${tagStyles[t.name] ?? "bg-muted"}`}
+                    >
+                      <i className="size-1 rounded-full" />
+                      {t.name}
+                    </span>
+                  ))}
                 </div>
 
                 <h2 className="mb-2 text-xl font-extrabold leading-tight">
                   <a
-                    href={a.url}
+                    href={a.source_link}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="hover:underline"
                   >
-                    {a.title}
+                    {a.headline}
                   </a>
                 </h2>
-                <p className="max-w-[560px] text-xs leading-relaxed text-muted-foreground">
-                  {a.summary.join(" ")}
+                <p className="max-w-[560px] text-xs leading-relaxed text-muted-foreground [overflow-wrap:anywhere]">
+                  {a.summary}
                 </p>
-                <a
-                  href={a.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-2.5 inline-block text-[9px] font-bold uppercase tracking-wider text-brand hover:underline"
-                >
-                  Reported by {a.source} ↗
-                </a>
               </div>
             </li>
           );
