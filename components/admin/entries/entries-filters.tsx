@@ -124,7 +124,7 @@ function FilterSelect({
       <SelectTrigger aria-label={label} className={`h-10! bg-card ${width}`}>
         <SelectValue placeholder={label} />
       </SelectTrigger>
-      <SelectContent position="popper" className="w-(--radix-select-trigger-width) min-w-0">
+      <SelectContent position="popper" className="rounded-none [&_*]:rounded-none w-(--radix-select-trigger-width) min-w-0">
         <SelectItem value={ALL}>{label}</SelectItem>
         {options.map((o) => (
           <SelectItem key={o.value} value={o.value}>

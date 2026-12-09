@@ -50,7 +50,7 @@ async function EntriesContent({ searchParams }: Props) {
     <div className="flex flex-col gap-6">
       <EntriesHeader total={total} />
       <EntriesFilters companies={companies} tags={tags} />
-      <div className="overflow-hidden rounded-xl border bg-card">
+      <div className="overflow-hidden border bg-card">
         <EntriesTable entries={rows} filtered={filtered} sorts={sorts} params={params} />
       </div>
       <EntriesPagination page={page} pageSize={ENTRIES_PAGE_SIZE} total={total} params={params} />
@@ -62,7 +62,7 @@ function EntriesSkeleton() {
   return (
     <div className="flex flex-col gap-6">
       <EntriesHeader />
-      <div className="rounded-xl border bg-card p-6 text-sm text-muted-foreground">
+      <div className="border bg-card p-6 text-sm text-muted-foreground">
         Loading entries...
       </div>
     </div>

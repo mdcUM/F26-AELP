@@ -25,7 +25,7 @@ type Props = {
 };
 
 const chipBoxClass =
-  "flex min-h-11 flex-wrap items-center gap-1.5 rounded-lg border border-input px-2 py-1.5";
+  "flex min-h-11 flex-wrap items-center gap-1.5 border border-input px-2 py-1.5";
 
 export function EntryCompaniesIssues({
   companyId,
@@ -55,7 +55,7 @@ export function EntryCompaniesIssues({
           </p>
           <div className={`${chipBoxClass} ${error ? "border-destructive" : ""}`}>
             {company ? (
-              <span className="inline-flex h-7 items-center gap-1.5 rounded-md border bg-background px-2 text-xs font-medium">
+              <span className="inline-flex h-7 items-center gap-1.5 border bg-background px-2 text-xs font-medium">
                 <button
                   type="button"
                   aria-label={isPinned ? "Unpin from company profile" : "Pin to company profile"}
@@ -71,7 +71,7 @@ export function EntryCompaniesIssues({
                       type="button"
                       aria-label={`Change company (currently ${company.name})`}
                       title="Change company"
-                      className="inline-flex items-center gap-1 rounded hover:underline"
+                      className="inline-flex items-center gap-1 hover:underline"
                     >
                       {company.name}
                       <ChevronDown className="size-3 opacity-60" />
@@ -91,7 +91,7 @@ export function EntryCompaniesIssues({
                   type="button"
                   aria-label={`Remove ${company.name}`}
                   title="Remove company"
-                  className="rounded p-0.5 opacity-60 hover:bg-muted hover:opacity-100"
+                  className="p-0.5 opacity-60 hover:bg-muted hover:opacity-100"
                   onClick={() => {
                     onCompanyChange(null);
                     onPinnedChange(false);
@@ -122,7 +122,7 @@ export function EntryCompaniesIssues({
             {tagIds.map((id) => (
               <span
                 key={id}
-                className={`inline-flex h-7 items-center gap-1.5 rounded-md px-2 text-xs font-medium ${tagColor(id)}`}
+                className={`inline-flex h-7 items-center gap-1.5 px-2 text-xs font-medium ${tagColor(id)}`}
               >
                 {tagName(id)}
                 <button
@@ -180,7 +180,7 @@ function OptionList({
   onSelect: (id: number) => void;
 }) {
   return (
-    <DropdownMenuContent align="start" className="max-h-80 w-auto min-w-72 max-w-md overflow-y-auto">
+    <DropdownMenuContent align="start" className="rounded-none [&_*]:rounded-none max-h-80 w-auto min-w-72 max-w-md overflow-y-auto">
       {options.map((o) => (
         <DropdownMenuItem
           key={o.id}
