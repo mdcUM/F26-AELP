@@ -5,7 +5,9 @@ import { SignUpUserSteps } from "@/components/tutorial/sign-up-user-steps";
 import { hasEnvVars } from "@/lib/utils";
 import { SiteNav } from "@/components/site_navigation";
 import { PageHeader } from "@/components/page-header";
-import { articleFeed } from "@/lib/mock-data";
+
+import { listPublishedArticles } from "@/lib/articles/queries";
+
 import { CompanyCard } from "@/components/company-card";
 //import { CompanyFilter } from "@/components/company-filter";
 //import { companyCards } from "@/lib/mock-data";
@@ -28,58 +30,63 @@ import {
 } from "@/components/ui/select";
 import { ArticleList } from "@/components/article-list";
 
+import Link from "next/link";
+import { SiteFooter } from "@/components/page-footer";
+
+
 export default function Home() {
 
   return (
     <main className="min-h-screen flex flex-col items-center">
       <PageHeader />
 
-      <div className="w-full max-w-5xl px-6 pb-16">
-        <Tabs defaultValue="articles" className="flex w-full flex-col gap-6">
-          <TabsList
-            variant="line"
-            className="mx-auto mt-8 w-full max-w-[460px]"
+      <div className="w-full max-w-5xl px-6 pb-8">
+        <Suspense fallback={<p className="mt-8 text-center text-sm text-muted-foreground">Loading…</p>}>
+          <HomeTabs />
+        </Suspense>
+
+        <div className="mt-10 flex flex-wrap items-center justify-between gap-2 bg-[#F4F2EE] px-5 py-4 dark:bg-white/5">
+          <span className="text-sm text-muted-foreground">
+            Seen something that should be here?
+          </span>
+          <Link
+            href="/submit"
+            className="text-[10px] font-medium uppercase tracking-[0.14em] text-brand hover:underline"
           >
-            <TabsTrigger value="articles">
-              Articles <span>{articleFeed.length}</span>
-            </TabsTrigger>
-            <TabsTrigger value="companies">
-              Companies <span>5</span>
-            </TabsTrigger>
-          </TabsList>
-
-          <TabsContent value="articles">
-            <ArticleList />
-          </TabsContent>
-          
-
-          <TabsContent value="companies">
-            <Suspense fallback={<p className="text-sm text-muted-foreground">Loading companies…</p>}>
-              <CompaniesSection />
-            </Suspense>
-          </TabsContent>
-        </Tabs>
+            Report a potential monopoly →
+          </Link>
+        </div>
       </div>
 
-      <footer className="w-full flex items-center justify-center border-t mx-auto text-center text-xs gap-8 py-16">
-        <p>
-          Powered by{" "}
-          <a
-            href="https://supabase.com/?utm_source=create-next-app&utm_medium=template&utm_term=nextjs"
-            target="_blank"
-            className="font-bold hover:underline"
-            rel="noreferrer"
-          >
-            Supabase
-          </a>
-        </p>
-        <ThemeSwitcher />
-      </footer>
+      <SiteFooter />
     </main>
   );
 }
 
-async function CompaniesSection() {
-  const companies = await getCompanyCards();
-  return <CompanyTab companies={companies} />;
+async function HomeTabs() {
+  const [articles, companies] = await Promise.all([
+    listPublishedArticles(),
+    getCompanyCards(),
+  ]);
+
+  return (
+    <Tabs defaultValue="articles" className="flex w-full flex-col gap-6">
+      <TabsList variant="line" className="mt-8 self-center">
+        <TabsTrigger value="articles">
+          Articles
+        </TabsTrigger>
+        <TabsTrigger value="companies">
+          Companies
+        </TabsTrigger>
+      </TabsList>
+
+      <TabsContent value="articles">
+        <ArticleList articles={articles} />
+      </TabsContent>
+
+      <TabsContent value="companies">
+        <CompanyTab companies={companies} />
+      </TabsContent>
+    </Tabs>
+  );
 }

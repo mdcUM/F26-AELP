@@ -164,9 +164,10 @@ export async function getCompanyCards(): Promise<CompanyCardData[]> {
 
     return {
       name: c.name,
-      slug: c.id,
+      slug: String(c.id),
       articles: published.length,
-      tags,
+      tags, //top 3
+      allTags: [...tagCounts.keys()], //filtering
       latest: latest?.headline ?? "No articles yet",
     };
   });

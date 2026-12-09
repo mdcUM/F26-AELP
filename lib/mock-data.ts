@@ -131,7 +131,14 @@ export const companyCards = [
   },
 ];
 
-export type CompanyCardData = (typeof companyCards)[number];
+export type CompanyCardData = {
+  slug: string;
+  name: string;
+  articles: number;
+  tags: string[];
+  allTags?: string[];
+  latest: string;
+};
 
 export const tagStyles: Record<string, string> = {
   Prices: "bg-amber-100 text-amber-900 [&>i]:bg-amber-500",

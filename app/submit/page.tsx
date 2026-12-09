@@ -1,5 +1,6 @@
 import { SiteNav } from "@/components/site_navigation";
 import { SubmissionForm } from "@/components/submission-form";
+import { SubmitHeader } from "@/components/submit-header";
 
 const STEPS = [
   { title: "We read every report.", body: "AELP staff review each submission by hand." },
@@ -13,7 +14,7 @@ const STEPS = [
 export default function SubmitPage() {
   return (
     <main className="min-h-screen flex flex-col items-center">
-      <SiteNav />
+      <SubmitHeader />
       <div className="w-full max-w-5xl p-5 grid gap-10 md:grid-cols-[1fr_1.6fr]">
         <div className="flex flex-col gap-4">
           <p className="text-xs font-semibold uppercase tracking-widest text-red-500">
