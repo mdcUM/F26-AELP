@@ -80,9 +80,11 @@ export function CompaniesTable({ companies, filtered, sorts, params }: Props) {
                   {c.name}
                 </Link>
               </td>
-              <td className="max-w-md px-4 py-4">
+              <td className="px-4 py-4">
                 {c.summary ? (
-                  <span className="line-clamp-2 text-muted-foreground">{c.summary}</span>
+                  <span className="block max-w-md truncate text-muted-foreground" title={c.summary}>
+                    {c.summary}
+                  </span>
                 ) : (
                   <span className="text-muted-foreground">—</span>
                 )}
@@ -113,19 +115,15 @@ export function CompaniesTable({ companies, filtered, sorts, params }: Props) {
   );
 }
 
-function nextSorts(sorts: CompanySort[], column: CompanySortColumn, explicit: boolean) {
+// Single-column sort: clicking a new column replaces the current sort; clicking the
+// active column flips its direction, then clears it (falling back to the default).
+function nextSorts(sorts: CompanySort[], column: CompanySortColumn): CompanySort[] {
   const defaultDir: SortDir = column === "added" ? "desc" : "asc";
   const current = sorts.find((s) => s.column === column);
 
-  if (!current) {
-    return explicit ? [...sorts, { column, dir: defaultDir }] : [{ column, dir: defaultDir }];
-  }
-  if (current.dir === defaultDir) {
-    return sorts.map((s) =>
-      s.column === column ? { column, dir: defaultDir === "asc" ? "desc" : "asc" } : s,
-    ) as CompanySort[];
-  }
-  return sorts.filter((s) => s.column !== column);
+  if (!current) return [{ column, dir: defaultDir }];
+  if (current.dir === defaultDir) return [{ column, dir: defaultDir === "asc" ? "desc" : "asc" }];
+  return [];
 }
 
 function SortHeader({
@@ -140,7 +138,7 @@ function SortHeader({
   params: CompaniesParams;
 }) {
   const active = sorts.find((s) => s.column === column);
-  const next = nextSorts(sorts, column, Boolean(params.sort));
+  const next = nextSorts(sorts, column);
 
   return (
     <th
