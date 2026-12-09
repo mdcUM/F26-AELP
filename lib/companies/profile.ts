@@ -17,6 +17,11 @@ export type CompanyProfile = {
   summary: string;
   aelp_publications: string;
   ways_to_act: string;
+  industry: string;
+  headquarters: string;
+  key_concerns: string;
+  founded_year: string;
+  antitrust_status: string;
   createdAt: string;
   entries: CompanyEntry[];
   issues: CompanyIssue[];
@@ -29,6 +34,12 @@ type Row = {
   summary: string | null;
   aelp_publications: string | null;
   ways_to_act: string | null;
+  // Missing until the company profile migration has been run.
+  industry?: string | null;
+  headquarters?: string | null;
+  key_concerns?: string | null;
+  founded_year?: number | null;
+  antitrust_status?: string | null;
   created_at: string;
   articles: {
     id: number;
@@ -45,7 +56,7 @@ export async function getCompanyProfile(id: number): Promise<CompanyProfile | nu
   const { data, error } = await supabase
     .from("companies")
     .select(
-      "id, name, summary, aelp_publications, ways_to_act, created_at, articles(id, headline, date, status, is_pinned, article_tags(tags(id, name)))",
+      "*, articles(id, headline, date, status, is_pinned, article_tags(tags(id, name)))",
     )
     .eq("id", id)
     .maybeSingle();
@@ -92,6 +103,11 @@ export async function getCompanyProfile(id: number): Promise<CompanyProfile | nu
     summary: row.summary ?? "",
     aelp_publications: row.aelp_publications ?? "",
     ways_to_act: row.ways_to_act ?? "",
+    industry: row.industry ?? "",
+    headquarters: row.headquarters ?? "",
+    key_concerns: row.key_concerns ?? "",
+    founded_year: row.founded_year ? String(row.founded_year) : "",
+    antitrust_status: row.antitrust_status ?? "",
     createdAt: row.created_at,
     entries,
     notesEnabled,

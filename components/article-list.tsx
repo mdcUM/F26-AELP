@@ -42,7 +42,14 @@ function domainOf(url: string) {
 
 const PAGE_SIZE = 10;
 
-export function ArticleList({ articles }: { articles: PublicArticle[] }) {
+export function ArticleList({
+  articles,
+  companyName,
+}: {
+  articles: PublicArticle[];
+  /** Set on a company's own page: drops the company filter and puts featured articles first. */
+  companyName?: string;
+}) {
   const [company, setCompany] = useState("all");
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState("new");
@@ -64,12 +71,14 @@ const filtered = useMemo(() => {
             .toLowerCase()
             .includes(q),
       )
-      .sort((a, b) =>
-        sort === "new"
-          ? (b.date ?? "").localeCompare(a.date ?? "")
-          : (a.date ?? "").localeCompare(b.date ?? ""),
+      .sort(
+        (a, b) =>
+          (companyName && sort === "new" ? Number(b.isPinned) - Number(a.isPinned) : 0) ||
+          (sort === "new"
+            ? (b.date ?? "").localeCompare(a.date ?? "")
+            : (a.date ?? "").localeCompare(b.date ?? "")),
       );
-  }, [articles, company, query, sort, tags]);
+  }, [articles, company, companyName, query, sort, tags]);
 
   const companyOptions = useMemo(() => {
     const counts = new Map<string, number>();
@@ -118,7 +127,12 @@ const filtered = useMemo(() => {
             setQuery(e.target.value);
             setPage(1);
           }}
-          placeholder="Search keywords, tags, or companies"
+          aria-label={companyName ? `Search ${companyName} articles` : "Search articles"}
+          placeholder={
+            companyName
+              ? `Search ${companyName} articles by keyword or tag`
+              : "Search keywords, tags, or companies"
+          }
           className="h-11 rounded-none border-navy pl-10 text-sm dark:border-white/30"
         />
       </div>
@@ -126,15 +140,17 @@ const filtered = useMemo(() => {
       {/* chips + sort */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-3">
-          <CompanyFilter
-            total={articles.length}
-            options={companyOptions}
-            value={company}
-            onValueChange={(v) => {
-              setCompany(v);
-              setPage(1);
-            }}
-          />
+          {!companyName && (
+            <CompanyFilter
+              total={articles.length}
+              options={companyOptions}
+              value={company}
+              onValueChange={(v) => {
+                setCompany(v);
+                setPage(1);
+              }}
+            />
+          )}
           <TagFilter
             options={tagOptions}
             selected={tags}
@@ -211,15 +227,26 @@ const filtered = useMemo(() => {
               className="grid grid-cols-[66px_minmax(0,1fr)] gap-x-5 border-b border-border py-3.5"
             >
               <div className="pt-0.5 text-[10px] leading-tight text-muted-foreground">
-                <b className="block text-[11px] font-bold text-foreground">
-                  {MONTHS[+m - 1]} {+d}
-                </b>
-                {y}
+                {a.date ? (
+                  <>
+                    <b className="block text-[11px] font-bold text-foreground">
+                      {MONTHS[+m - 1]} {+d}
+                    </b>
+                    {y}
+                  </>
+                ) : (
+                  "No date"
+                )}
               </div>
 
               <div>
                 <div className="mb-2.5 flex flex-wrap items-center gap-x-2 gap-y-1.5">
-                  {a.company && (
+                  {companyName && a.isPinned && (
+                    <span className="bg-brand px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-white">
+                      Featured
+                    </span>
+                  )}
+                  {!companyName && a.company && (
                     <Link
                       href={`/companies/${a.company.id}`}
                       className="bg-navy px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-white hover:opacity-80 dark:bg-white/15"

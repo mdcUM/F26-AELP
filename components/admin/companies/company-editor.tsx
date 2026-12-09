@@ -21,13 +21,20 @@ import {
 } from "@/lib/companies/validation";
 
 const FORM_ID = "company-form";
+const FACTS: { key: keyof CompanyInput; label: string; placeholder: string; wide?: boolean }[] = [
+  { key: "industry", label: "Industry", placeholder: "Consumer electronics" },
+  { key: "headquarters", label: "Headquarters", placeholder: "Cupertino, California" },
+  { key: "founded_year", label: "Founded", placeholder: "1976" },
+  { key: "key_concerns", label: "Key concerns", placeholder: "App Store gatekeeping", wide: true },
+  { key: "antitrust_status", label: "Antitrust status", placeholder: "DOJ lawsuit (2024)", wide: true },
+];
 const textareaClass =
   "border-input bg-transparent placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/50 min-h-32 w-full border px-3 py-2 text-sm outline-none focus-visible:ring-3";
 
 function toInput(profile?: CompanyProfile): CompanyInput {
   if (!profile) return EMPTY_COMPANY;
-  const { name, summary, aelp_publications, ways_to_act } = profile;
-  return { name, summary, aelp_publications, ways_to_act };
+  const keys = Object.keys(EMPTY_COMPANY) as (keyof CompanyInput)[];
+  return Object.fromEntries(keys.map((key) => [key, profile[key]])) as CompanyInput;
 }
 
 function formatDate(iso: string) {
@@ -112,6 +119,7 @@ export function CompanyEditor({ profile }: { profile?: CompanyProfile }) {
 
   const nav = [
     { id: "details", label: "Details" },
+    { id: "facts", label: "Company facts" },
     { id: "intro", label: "Intro" },
     { id: "publications", label: "AELP publications" },
     { id: "issues", label: `Issues · ${profile?.issues.length ?? 0}` },
@@ -169,6 +177,32 @@ export function CompanyEditor({ profile }: { profile?: CompanyProfile }) {
                 className="h-10"
               />
               {errors.name && <p className="text-sm text-destructive">{errors.name}</p>}
+            </div>
+          </CompanySection>
+
+          <CompanySection
+            id="facts"
+            title="Company facts"
+            description="Shown under the summary on the public profile. Anything left blank is hidden."
+          >
+            <div className="grid gap-5 sm:grid-cols-2">
+              {FACTS.map(({ key, label, placeholder, wide }) => (
+                <div key={key} className={`grid content-start gap-2 ${wide ? "sm:col-span-2" : ""}`}>
+                  <label htmlFor={key} className="text-sm font-medium">
+                    {label}
+                  </label>
+                  <Input
+                    id={key}
+                    value={company[key]}
+                    placeholder={placeholder}
+                    inputMode={key === "founded_year" ? "numeric" : undefined}
+                    onChange={(e) => update(key, e.target.value)}
+                    aria-invalid={Boolean(errors[key])}
+                    className="h-10"
+                  />
+                  {errors[key] && <p className="text-sm text-destructive">{errors[key]}</p>}
+                </div>
+              ))}
             </div>
           </CompanySection>
 

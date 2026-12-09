@@ -43,16 +43,35 @@ export async function saveCompany(
     aelp_publications: input.aelp_publications.trim() || null,
     ways_to_act: input.ways_to_act.trim() || null,
   };
+  const facts = {
+    industry: input.industry.trim() || null,
+    headquarters: input.headquarters.trim() || null,
+    key_concerns: input.key_concerns.trim() || null,
+    founded_year: input.founded_year.trim() ? Number(input.founded_year) : null,
+    antitrust_status: input.antitrust_status.trim() || null,
+  };
+  const write = (values: typeof row & Partial<typeof facts>) =>
+    id
+      ? supabase.from("companies").update(values).eq("id", id).select("id").single()
+      : supabase.from("companies").insert(values).select("id").single();
 
-  const { data, error } = id
-    ? await supabase.from("companies").update(row).eq("id", id).select("id").single()
-    : await supabase.from("companies").insert(row).select("id").single();
+  let { data, error } = await write({ ...row, ...facts });
+  // PGRST204 = unknown column: the company profile migration hasn't been run on this database.
+  if (error?.code === "PGRST204") {
+    if (Object.values(facts).some((value) => value !== null)) {
+      return {
+        ok: false,
+        message: "Company facts can't be saved until the database has been updated to store them.",
+      };
+    }
+    ({ data, error } = await write(row));
+  }
   if (error) return { ok: false, message: error.message };
 
   revalidatePath("/admin/companies");
   revalidatePath("/companies/[id]", "page");
 
-  return { ok: true, id: data.id };
+  return { ok: true, id: data!.id };
 }
 
 export async function saveIssueNotes(
