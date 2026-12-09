@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { createClient } from "@/lib/supabase/server";
+import { checkPermission } from "@/lib/admin/access";
 import {
   validateCompany,
   type CompanyErrors,
@@ -20,8 +20,8 @@ export async function saveCompany(
   const errors = validateCompany(input);
   if (Object.keys(errors).length > 0) return { ok: false, errors };
 
-  const { data: auth } = await (await createClient()).auth.getClaims();
-  if (!auth) return { ok: false, sessionExpired: true, message: "Your session expired. Sign in again." };
+  const denied = await checkPermission(id ? "companies.edit" : "companies.create");
+  if (denied) return denied;
 
   const supabase = createAdminClient();
   const name = input.name.trim();
@@ -59,8 +59,8 @@ export async function saveIssueNotes(
   companyId: number,
   notes: { tagId: number; note: string }[],
 ): Promise<{ ok: true } | { ok: false; message: string; sessionExpired?: boolean }> {
-  const { data: auth } = await (await createClient()).auth.getClaims();
-  if (!auth) return { ok: false, sessionExpired: true, message: "Your session expired. Sign in again." };
+  const denied = await checkPermission("companies.edit");
+  if (denied) return denied;
 
   const supabase = createAdminClient();
   const filled = notes
@@ -90,8 +90,8 @@ export async function setEntryPinned(
   articleId: number,
   pinned: boolean,
 ): Promise<{ ok: true } | { ok: false; message: string; sessionExpired?: boolean }> {
-  const { data: auth } = await (await createClient()).auth.getClaims();
-  if (!auth) return { ok: false, sessionExpired: true, message: "Your session expired. Sign in again." };
+  const denied = await checkPermission("companies.edit");
+  if (denied) return denied;
 
   const { error } = await createAdminClient()
     .from("articles")
@@ -109,10 +109,8 @@ export type DeleteCompanyResult =
   | { ok: false; message?: string; sessionExpired?: boolean };
 
 export async function deleteCompany(id: number): Promise<DeleteCompanyResult> {
-  const { data: auth } = await (await createClient()).auth.getClaims();
-  if (!auth) {
-    return { ok: false, sessionExpired: true, message: "Your session expired. Sign in again." };
-  }
+  const denied = await checkPermission("companies.delete");
+  if (denied) return denied;
 
   const supabase = createAdminClient();
 
