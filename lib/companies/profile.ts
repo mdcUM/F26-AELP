@@ -1,4 +1,5 @@
 import { createAdminClient } from "@/lib/supabase/admin";
+import { readLinks, type CompanyLink } from "@/lib/companies/links";
 import type { EntryStatus } from "@/lib/types";
 
 export type CompanyEntry = {
@@ -9,14 +10,25 @@ export type CompanyEntry = {
   isPinned: boolean;
 };
 
-export type CompanyIssue = { id: number; name: string; count: number; note: string };
+export type CompanyIssue = {
+  id: number;
+  name: string;
+  color?: string | null;
+  count: number;
+  note: string;
+};
 
 export type CompanyProfile = {
   id: number;
   name: string;
   summary: string;
-  aelp_publications: string;
-  ways_to_act: string;
+  publication_links: CompanyLink[];
+  action_links: CompanyLink[];
+  industry: string;
+  headquarters: string;
+  key_concerns: string;
+  founded_year: string;
+  antitrust_status: string;
   createdAt: string;
   entries: CompanyEntry[];
   issues: CompanyIssue[];
@@ -27,8 +39,15 @@ type Row = {
   id: number;
   name: string | null;
   summary: string | null;
-  aelp_publications: string | null;
-  ways_to_act: string | null;
+  // Missing until the company links migration has been run.
+  publication_links?: unknown;
+  action_links?: unknown;
+  // Missing until the company profile migration has been run.
+  industry?: string | null;
+  headquarters?: string | null;
+  key_concerns?: string | null;
+  founded_year?: number | null;
+  antitrust_status?: string | null;
   created_at: string;
   articles: {
     id: number;
@@ -36,7 +55,7 @@ type Row = {
     date: string | null;
     status: EntryStatus | null;
     is_pinned: boolean | null;
-    article_tags: { tags: { id: number; name: string } | null }[];
+    article_tags: { tags: { id: number; name: string; color?: string | null } | null }[];
   }[];
 };
 
@@ -45,7 +64,7 @@ export async function getCompanyProfile(id: number): Promise<CompanyProfile | nu
   const { data, error } = await supabase
     .from("companies")
     .select(
-      "id, name, summary, aelp_publications, ways_to_act, created_at, articles(id, headline, date, status, is_pinned, article_tags(tags(id, name)))",
+      "*, articles(id, headline, date, status, is_pinned, article_tags(tags(*)))",
     )
     .eq("id", id)
     .maybeSingle();
@@ -78,6 +97,7 @@ export async function getCompanyProfile(id: number): Promise<CompanyProfile | nu
       const issue = issues.get(tag.id) ?? {
         id: tag.id,
         name: tag.name,
+        color: tag.color,
         count: 0,
         note: noteByTag.get(tag.id) ?? "",
       };
@@ -90,8 +110,13 @@ export async function getCompanyProfile(id: number): Promise<CompanyProfile | nu
     id: row.id,
     name: row.name ?? "",
     summary: row.summary ?? "",
-    aelp_publications: row.aelp_publications ?? "",
-    ways_to_act: row.ways_to_act ?? "",
+    publication_links: readLinks(row.publication_links),
+    action_links: readLinks(row.action_links),
+    industry: row.industry ?? "",
+    headquarters: row.headquarters ?? "",
+    key_concerns: row.key_concerns ?? "",
+    founded_year: row.founded_year ? String(row.founded_year) : "",
+    antitrust_status: row.antitrust_status ?? "",
     createdAt: row.created_at,
     entries,
     notesEnabled,

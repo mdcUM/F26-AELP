@@ -3,13 +3,11 @@ import { ThemeSwitcher } from "@/components/theme-switcher";
 import { ConnectSupabaseSteps } from "@/components/tutorial/connect-supabase-steps";
 import { SignUpUserSteps } from "@/components/tutorial/sign-up-user-steps";
 import { hasEnvVars } from "@/lib/utils";
-import { SiteNav } from "@/components/site_navigation";
 import { PageHeader } from "@/components/page-header";
 
 import { listPublishedArticles } from "@/lib/articles/queries";
 
 import { CompanyCard } from "@/components/company-card";
-//import { CompanyFilter } from "@/components/company-filter";
 //import { companyCards } from "@/lib/mock-data";
 
 import { Suspense } from "react";
@@ -32,9 +30,12 @@ import { ArticleList } from "@/components/article-list";
 
 import Link from "next/link";
 import { SiteFooter } from "@/components/page-footer";
+import { getHidden } from "@/lib/settings/queries";
 
 
-export default function Home() {
+type Props = { searchParams: Promise<{ tab?: string }> };
+
+export default function Home({ searchParams }: Props) {
 
   return (
     <main className="min-h-screen flex flex-col items-center">
@@ -42,7 +43,7 @@ export default function Home() {
 
       <div className="w-full max-w-5xl px-6 pb-8">
         <Suspense fallback={<p className="mt-8 text-center text-sm text-muted-foreground">Loading…</p>}>
-          <HomeTabs />
+          <HomeTabs searchParams={searchParams} />
         </Suspense>
 
         <div className="mt-10 flex flex-wrap items-center justify-between gap-2 bg-[#F4F2EE] px-5 py-4 dark:bg-white/5">
@@ -63,14 +64,16 @@ export default function Home() {
   );
 }
 
-async function HomeTabs() {
-  const [articles, companies] = await Promise.all([
+async function HomeTabs({ searchParams }: Props) {
+  const [{ tab }, articles, companies, hidden] = await Promise.all([
+    searchParams,
     listPublishedArticles(),
     getCompanyCards(),
+    getHidden(),
   ]);
 
   return (
-    <Tabs defaultValue="articles" className="flex w-full flex-col gap-6">
+    <Tabs defaultValue={tab === "companies" ? "companies" : "articles"} className="flex w-full flex-col gap-6">
       <TabsList variant="line" className="mt-8 self-center">
         <TabsTrigger value="articles">
           Articles
@@ -81,11 +84,11 @@ async function HomeTabs() {
       </TabsList>
 
       <TabsContent value="articles">
-        <ArticleList articles={articles} />
+        <ArticleList articles={articles} hidden={hidden} />
       </TabsContent>
 
       <TabsContent value="companies">
-        <CompanyTab companies={companies} />
+        <CompanyTab companies={companies} hidden={hidden} />
       </TabsContent>
     </Tabs>
   );

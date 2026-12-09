@@ -1,3 +1,4 @@
+import type { Tag } from "@/lib/types";
 import type { Article, Company } from "@/lib/types";
 
 export const companies: Company[] = [
@@ -135,18 +136,12 @@ export type CompanyCardData = {
   slug: string;
   name: string;
   articles: number;
-  tags: string[];
-  allTags?: string[];
+  tags: Tag[];
+  /** Names of every tag, for filtering. */
+  allTags: string[];
   latest: string;
-};
-
-export const tagStyles: Record<string, string> = {
-  Prices: "bg-amber-100 text-amber-900 [&>i]:bg-amber-500",
-  "Privacy and surveillance":
-    "bg-purple-100 text-purple-900 [&>i]:bg-purple-500",
-  Workers: "bg-emerald-100 text-emerald-900 [&>i]:bg-emerald-500",
-  Competition: "bg-blue-100 text-blue-900 [&>i]:bg-blue-500",
-  "Kids and safety": "bg-pink-100 text-pink-900 [&>i]:bg-pink-500",
+  latestDate?: string | null;
+  industry?: string | null;
 };
 
 import articleJson from "./articles.json";

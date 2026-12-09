@@ -1,6 +1,7 @@
 "use client";
 
 import { ChevronDown } from "lucide-react";
+import { filterMenuClass, filterTriggerClass } from "@/components/filter-select";
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
@@ -21,15 +22,15 @@ export function TagFilter({
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className="flex h-8 w-[180px] items-center justify-between border border-input bg-transparent px-3 text-xs dark:border-white/20">
+      <DropdownMenuTrigger className={`${filterTriggerClass} w-full sm:w-[130px]`}>
         {label}
-        <ChevronDown className="size-4 opacity-50" />
+        <ChevronDown className="size-4 shrink-0 opacity-50" />
       </DropdownMenuTrigger>
       <DropdownMenuContent
         align="start"
         sideOffset={4}
-        className="w-(--radix-dropdown-menu-trigger-width) min-w-0 rounded-none"
-        >
+        className={filterMenuClass}
+      >
         {options.length === 0 && (
           <p className="px-2 py-1.5 text-xs text-muted-foreground">No tags yet</p>
         )}

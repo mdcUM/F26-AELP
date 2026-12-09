@@ -9,6 +9,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { LinkListEditor } from "@/components/admin/companies/link-list-editor";
 import type { EntryErrors } from "@/lib/entries/validation";
 import type { EntryInput } from "@/lib/types";
 import { isValidUrl } from "@/lib/utils";
@@ -82,6 +83,20 @@ export function EntryDetailsForm({ entry, errors, onChange }: Props) {
               onChange={(date) => onChange("date", date)}
             />
           </Field>
+        </div>
+
+        <div className="grid gap-2">
+          <p className="text-sm leading-none font-medium">Related links</p>
+          <p className="text-xs text-muted-foreground">
+            Other articles or documents to cite, shown under the entry. Drag to set the order.
+          </p>
+          <LinkListEditor
+            id="related-links"
+            links={entry.related_links}
+            onChange={(links) => onChange("related_links", links)}
+            showErrors={Boolean(errors.related_links)}
+            titlePlaceholder="Reuters"
+          />
         </div>
       </CardContent>
     </Card>

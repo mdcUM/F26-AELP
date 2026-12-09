@@ -3,19 +3,20 @@
 import { useMemo, useState, useRef } from "react";
 import { Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { CompanyFilter } from "@/components/company-filter";
+  ActiveFilters,
+  ALL,
+  ChoiceMenu,
+  FilterSelect,
+  type ActiveFilter,
+} from "@/components/filter-select";
+import { RelatedLinks } from "@/components/related-links";
 import { TagFilter } from "@/components/tag-filter";
 
-import { articleSettings, tagStyles } from "@/lib/mock-data";
+import { countOptions, dateMatcher, dateOptions, sourceOf } from "@/lib/public-filters";
 import type { PublicArticle } from "@/lib/articles/queries";
+import { tagStyle } from "@/lib/tags/colors";
+import type { HiddenKey } from "@/lib/settings/options";
 import Link from "next/link";
 
 const MONTHS = [
@@ -32,30 +33,52 @@ const MONTHS = [
   "NOV",
   "DEC",
 ];
-function domainOf(url: string) {
-  try {
-    return new URL(url).hostname.replace(/^www\./, "");
-  } catch {
-    return "source";
-  }
-}
 
 const PAGE_SIZE = 10;
+const SORTS = [
+  { value: "new", label: "Sort: Newest first" },
+  { value: "old", label: "Sort: Oldest first" },
+];
 
-export function ArticleList({ articles }: { articles: PublicArticle[] }) {
-  const [company, setCompany] = useState("all");
+/** First, last, and the pages next to the current one; null where some are skipped. */
+function pageNumbers(current: number, pages: number): (number | null)[] {
+  const shown = Array.from({ length: pages }, (_, i) => i + 1).filter(
+    (n) => n === 1 || n === pages || Math.abs(n - current) <= 1,
+  );
+  return shown.flatMap((n, i) => (i > 0 && n - shown[i - 1] > 1 ? [null, n] : [n]));
+}
+
+export function ArticleList({
+  articles,
+  companyName,
+  hidden,
+}: {
+  articles: PublicArticle[];
+  /** Filters turned off in Settings. */
+  hidden: HiddenKey[];
+  /** Set on a company's own page: drops the company filter and puts featured articles first. */
+  companyName?: string;
+}) {
+  const shown = (key: HiddenKey) => !hidden.includes(key);
+  const [company, setCompany] = useState(ALL);
+  const [date, setDate] = useState(ALL);
+  const [source, setSource] = useState(ALL);
+  const [industry, setIndustry] = useState(ALL);
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState("new");
   const [page, setPage] = useState(1);
   const [tags, setTags] = useState<string[]>([]);
 
-const filtered = useMemo(() => {
+  const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
+    const inDateRange = date === ALL ? null : dateMatcher(date);
     return articles
-      .filter(
-        (a) => company === "all" || (a.company?.name ?? "").toLowerCase() === company,
-      )
-      .filter((a) => tags.length === 0 || a.tags.some((t) => tags.includes(t.name)))
+      .filter((a) => company === ALL || a.company?.name === company)
+      .filter((a) => industry === ALL || a.company?.industry === industry)
+      .filter((a) => source === ALL || sourceOf(a.source_link) === source)
+      .filter((a) => !inDateRange || inDateRange(a.date))
+      // An article has to have every selected tag.
+      .filter((a) => tags.every((name) => a.tags.some((t) => t.name === name)))
       .filter(
         (a) =>
           !q ||
@@ -64,33 +87,64 @@ const filtered = useMemo(() => {
             .toLowerCase()
             .includes(q),
       )
-      .sort((a, b) =>
-        sort === "new"
-          ? (b.date ?? "").localeCompare(a.date ?? "")
-          : (a.date ?? "").localeCompare(b.date ?? ""),
+      .sort(
+        (a, b) =>
+          (companyName && sort === "new" ? Number(b.isPinned) - Number(a.isPinned) : 0) ||
+          (sort === "new"
+            ? (b.date ?? "").localeCompare(a.date ?? "")
+            : (a.date ?? "").localeCompare(b.date ?? "")),
       );
-  }, [articles, company, query, sort, tags]);
+  }, [articles, company, companyName, date, industry, query, sort, source, tags]);
 
-  const companyOptions = useMemo(() => {
-    const counts = new Map<string, number>();
-    for (const a of articles) {
-      if (a.company) counts.set(a.company.name, (counts.get(a.company.name) ?? 0) + 1);
-    }
-    return [...counts]
-      .sort((x, y) => x[0].localeCompare(y[0]))
-      .map(([name, count]) => ({ value: name.toLowerCase(), label: name, count }));
-  }, [articles]);
+  const options = useMemo(
+    () => ({
+      company: countOptions(articles.map((a) => a.company?.name)),
+      industry: countOptions(articles.map((a) => a.company?.industry)),
+      source: countOptions(articles.map((a) => sourceOf(a.source_link))),
+      date: dateOptions(articles.map((a) => a.date)),
+      tags: countOptions(articles.flatMap((a) => a.tags.map((t) => t.name))).map((o) => ({
+        name: o.value,
+        count: o.count ?? 0,
+      })),
+    }),
+    [articles],
+  );
 
-  const tagOptions = useMemo(() => {
-    const counts = new Map<string, number>();
-    for (const a of articles) {
-      for (const t of a.tags) counts.set(t.name, (counts.get(t.name) ?? 0) + 1);
-    }
-    return [...counts]
-      .sort((x, y) => x[0].localeCompare(y[0]))
-      .map(([name, count]) => ({ name, count }));
-  }, [articles]);
+  // Any filter change starts again from the first page.
+  function change<T>(set: (value: T) => void) {
+    return (value: T) => {
+      set(value);
+      setPage(1);
+    };
+  }
 
+  function clearFilters() {
+    setCompany(ALL);
+    setDate(ALL);
+    setSource(ALL);
+    setIndustry(ALL);
+    setTags([]);
+    setPage(1);
+  }
+
+  const active: ActiveFilter[] = [
+    ...[
+      { value: company, set: setCompany, label: company },
+      { value: industry, set: setIndustry, label: industry },
+      {
+        value: date,
+        set: setDate,
+        label: options.date.find((o) => o.value === date)?.label ?? date,
+      },
+      { value: source, set: setSource, label: source },
+    ]
+      .filter((f) => f.value !== ALL)
+      .map((f) => ({ label: f.label, clear: () => change(f.set)(ALL) })),
+    ...tags.map((t) => ({
+      label: t,
+      clear: () => change(setTags)(tags.filter((name) => name !== t)),
+    })),
+  ];
 
   const pages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const current = Math.min(page, pages);
@@ -118,71 +172,82 @@ const filtered = useMemo(() => {
             setQuery(e.target.value);
             setPage(1);
           }}
-          placeholder="Search keywords, tags, or companies"
+          aria-label={companyName ? `Search ${companyName} articles` : "Search articles"}
+          placeholder={
+            companyName
+              ? `Search ${companyName} articles by keyword or tag`
+              : "Search keywords, tags, or companies"
+          }
           className="h-11 rounded-none border-navy pl-10 text-sm dark:border-white/30"
         />
       </div>
 
-      {/* chips + sort */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-3">
-          <CompanyFilter
-            total={articles.length}
-            options={companyOptions}
+      {/* filters, sort */}
+      <div className="grid grid-cols-2 gap-3 sm:flex sm:flex-wrap">
+        {!companyName && shown("articles.company") && (
+          <FilterSelect
+            label="Company"
+            placeholder="Choose company"
+            allLabel={`All companies (${articles.length})`}
+            options={options.company}
             value={company}
-            onValueChange={(v) => {
-              setCompany(v);
-              setPage(1);
-            }}
+            onValueChange={change(setCompany)}
+            className="w-full sm:w-[160px]"
           />
-          <TagFilter
-            options={tagOptions}
-            selected={tags}
-            onChange={(v) => {
-              setTags(v);
-              setPage(1);
-            }}
+        )}
+        {!companyName && shown("articles.industry") && (
+          <FilterSelect
+            label="Industry"
+            placeholder="Choose industry"
+            allLabel="All industries"
+            options={options.industry}
+            value={industry}
+            onValueChange={change(setIndustry)}
+            className="w-full sm:w-[150px]"
           />
-        </div>
-        <Select
+        )}
+        {shown("articles.tags") && (
+          <TagFilter options={options.tags} selected={tags} onChange={change(setTags)} />
+        )}
+        {shown("articles.date") && (
+          <FilterSelect
+            label="Date"
+            placeholder="Choose date"
+            allLabel="Any date"
+            options={options.date}
+            value={date}
+            onValueChange={change(setDate)}
+            className="w-full sm:w-[130px]"
+          />
+        )}
+        {shown("articles.source") && (
+          <FilterSelect
+            label="Source"
+            placeholder="Choose source"
+            allLabel="All sources"
+            options={options.source}
+            value={source}
+            onValueChange={change(setSource)}
+            className="w-full sm:w-[145px]"
+          />
+        )}
+        <ChoiceMenu
+          label="Sort articles"
+          options={SORTS}
           value={sort}
-          onValueChange={(v) => {
-            setSort(v);
-            setPage(1);
-          }}
-        >
-          <SelectTrigger className="h-9 w-[170px] rounded-none text-xs dark:border-white/20">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent
-              position="popper"
-              sideOffset={4}
-              className="w-(--radix-select-trigger-width) min-w-0 rounded-none"
-            >
-            <SelectItem value="new">Sort: Newest first</SelectItem>
-            <SelectItem value="old">Sort: Oldest first</SelectItem>
-          </SelectContent>
-        </Select>
+          onValueChange={change(setSort)}
+          className="col-start-2 w-full sm:ml-auto sm:w-[165px]"
+        />
       </div>
 
-      <div className="flex items-center gap-3 text-xs text-muted-foreground">
+      {/* count, chosen filters */}
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-muted-foreground">
         <span>
           {filtered.length
             ? `Showing ${start + 1}–${start + slice.length} of ${filtered.length} articles`
             : "Showing 0 articles"}
         </span>
-        {tags.map((t) => (
-          <button
-            key={t}
-            onClick={() => {
-              setTags(tags.filter((n) => n !== t));
-              setPage(1);
-            }}
-            className="inline-flex items-center gap-1.5 bg-gray-100 px-2 py-0.5 text-[9px] font-medium text-gray-800 hover:bg-gray-300 dark:bg-white/15 dark:text-white"
-          >
-            {t} ×
-          </button>
-        ))}
+        <ActiveFilters filters={active} onClearAll={clearFilters} />
       </div>
 
       {/* list */}
@@ -193,10 +258,8 @@ const filtered = useMemo(() => {
             <button
               className="font-semibold text-brand underline"
               onClick={() => {
-                setCompany("all");
                 setQuery("");
-                setPage(1);
-                setTags([]);
+                clearFilters();
               }}
             >
               Clear filters
@@ -211,15 +274,26 @@ const filtered = useMemo(() => {
               className="grid grid-cols-[66px_minmax(0,1fr)] gap-x-5 border-b border-border py-3.5"
             >
               <div className="pt-0.5 text-[10px] leading-tight text-muted-foreground">
-                <b className="block text-[11px] font-bold text-foreground">
-                  {MONTHS[+m - 1]} {+d}
-                </b>
-                {y}
+                {a.date ? (
+                  <>
+                    <b className="block text-[11px] font-bold text-foreground">
+                      {MONTHS[+m - 1]} {+d}
+                    </b>
+                    {y}
+                  </>
+                ) : (
+                  "No date"
+                )}
               </div>
 
               <div>
                 <div className="mb-2.5 flex flex-wrap items-center gap-x-2 gap-y-1.5">
-                  {a.company && (
+                  {companyName && a.isPinned && (
+                    <span className="bg-brand px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-white">
+                      Featured
+                    </span>
+                  )}
+                  {!companyName && a.company && (
                     <Link
                       href={`/companies/${a.company.id}`}
                       className="bg-navy px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-white hover:opacity-80 dark:bg-white/15"
@@ -230,11 +304,13 @@ const filtered = useMemo(() => {
                   {a.tags.map((t) => (
                     <button
                       key={t.id}
+                      style={tagStyle(t)}
+                      disabled={!shown("articles.tags")}
                       onClick={() => {
                         if (!tags.includes(t.name)) setTags([...tags, t.name]);
                         setPage(1);
                       }}
-                      className="inline-flex items-center gap-1.5 bg-gray-100 px-2 py-0.5 text-[9px] font-medium text-gray-800 hover:bg-gray-300 dark:bg-white/15 dark:text-white"
+                      className="inline-flex items-center gap-1.5 px-2 py-0.5 text-[9px] font-medium enabled:hover:opacity-80"
                     >
                       {t.name}
                     </button>
@@ -254,15 +330,20 @@ const filtered = useMemo(() => {
                 <p className="max-w-[870px] text-xs leading-relaxed text-muted-foreground [overflow-wrap:anywhere]">
                   {a.summary}
                 </p>
-                  {a.source_link && (
+                {a.source_link && (
                   <a
                     href={a.source_link}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="mt-2.5 inline-block text-[9px] font-bold uppercase tracking-wider text-brand hover:underline"
                   >
-                    Reported by {domainOf(a.source_link)} ↗
+                    Reported by {sourceOf(a.source_link) ?? "source"} ↗
                   </a>
+                )}
+                {a.relatedLinks.length > 0 && (
+                  <div className="mt-1.5">
+                    <RelatedLinks links={a.relatedLinks} />
+                  </div>
                 )}
               </div>
             </li>
@@ -278,20 +359,26 @@ const filtered = useMemo(() => {
           </button>
 
           <div className="flex flex-1 items-center justify-center gap-3">
-            {Array.from({ length: pages }, (_, i) => i + 1).map((n) => (
-              <button
-                key={n}
-                onClick={() => goTo(n)}
-                aria-current={n === current ? "page" : undefined}
-                className={`px-1 text-xs font-medium ${
-                  n === current
-                    ? "border-b-2 border-brand text-brand"
-                    : "text-foreground hover:text-brand"
-                }`}
-              >
-                {n}
-              </button>
-            ))}
+            {pageNumbers(current, pages).map((n, i) =>
+              n === null ? (
+                <span key={`gap-${i}`} className="text-xs text-muted-foreground">
+                  …
+                </span>
+              ) : (
+                <button
+                  key={n}
+                  onClick={() => goTo(n)}
+                  aria-current={n === current ? "page" : undefined}
+                  className={`px-1 text-xs font-medium ${
+                    n === current
+                      ? "border-b-2 border-brand text-brand"
+                      : "text-foreground hover:text-brand"
+                  }`}
+                >
+                  {n}
+                </button>
+              ),
+            )}
             <span className="ml-1 text-[11px] text-muted-foreground">
               Page {current} of {pages}
             </span>

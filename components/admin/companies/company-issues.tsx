@@ -1,6 +1,6 @@
 import { Input } from "@/components/ui/input";
 import { CompanySection } from "@/components/admin/companies/company-section";
-import { tagColor } from "@/lib/entries/tag-colors";
+import { tagStyle } from "@/lib/tags/colors";
 import type { CompanyIssue } from "@/lib/companies/profile";
 
 export function CompanyIssues({
@@ -36,7 +36,7 @@ export function CompanyIssues({
           {issues.map((issue) => (
             <li key={issue.id} className="grid items-start gap-3 sm:grid-cols-[12rem_minmax(0,1fr)]">
               <div className="flex flex-col items-start gap-1.5 sm:pt-7">
-                <span className={`px-2 py-0.5 text-xs font-medium ${tagColor(issue.id)}`}>
+                <span style={tagStyle(issue)} className="px-2 py-0.5 text-xs font-medium">
                   {issue.name}
                 </span>
                 <span className="text-xs text-muted-foreground">

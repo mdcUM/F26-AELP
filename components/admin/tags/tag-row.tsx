@@ -8,7 +8,9 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { deleteTag, saveTag } from "@/app/admin/tags/actions";
-import { tagColor } from "@/lib/entries/tag-colors";
+import { TagColorPicker } from "@/components/admin/tags/tag-color-picker";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { tagStyle } from "@/lib/tags/colors";
 import { slugifyTag, TAG_NAME_MAX } from "@/lib/tags/validation";
 import type { TagRow as Tag } from "@/lib/tags/queries";
 
@@ -21,11 +23,12 @@ function formatDate(iso: string) {
   });
 }
 
-export function TagRow({ tag }: { tag: Tag }) {
+export function TagRow({ tag, usedColors }: { tag: Tag; usedColors: string[] }) {
   const router = useRouter();
   const pathname = usePathname();
   const [mode, setMode] = useState<"view" | "edit" | "delete">("view");
   const [name, setName] = useState(tag.name);
+  const [color, setColor] = useState(tag.color);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -44,12 +47,19 @@ export function TagRow({ tag }: { tag: Tag }) {
       return;
     }
     toast.success(success);
+    if (result.warning) toast.warning(result.warning);
     setMode("view");
     router.refresh();
   }
 
+  function saveEdit() {
+    if (name.trim() === tag.name && color === tag.color) return cancelEdit();
+    run(() => saveTag(tag.id, name, color), `Updated ${name.trim()}`);
+  }
+
   function cancelEdit() {
     setName(tag.name);
+    setColor(tag.color);
     setError(null);
     setMode("view");
   }
@@ -62,24 +72,39 @@ export function TagRow({ tag }: { tag: Tag }) {
             className="flex flex-col gap-1"
             onSubmit={(e) => {
               e.preventDefault();
-              if (name.trim() === tag.name) return cancelEdit();
-              run(() => saveTag(tag.id, name), `Renamed to ${name.trim()}`);
+              saveEdit();
             }}
           >
-            <Input
-              autoFocus
-              value={name}
-              maxLength={TAG_NAME_MAX}
-              aria-label="Tag name"
-              aria-invalid={Boolean(error)}
-              onChange={(e) => setName(e.target.value)}
-              onKeyDown={(e) => e.key === "Escape" && cancelEdit()}
-              className="h-9 max-w-64"
-            />
+            <div className="flex items-center gap-2">
+              <Popover>
+                <PopoverTrigger asChild>
+                  <button
+                    type="button"
+                    aria-label="Change color"
+                    title="Change color"
+                    style={{ backgroundColor: color }}
+                    className="size-9 shrink-0 border border-foreground/30 outline-none hover:border-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
+                  />
+                </PopoverTrigger>
+                <PopoverContent align="start" className="w-80 rounded-none p-4 [&_*]:rounded-none">
+                  <TagColorPicker value={color} onChange={setColor} usedColors={usedColors} />
+                </PopoverContent>
+              </Popover>
+              <Input
+                autoFocus
+                value={name}
+                maxLength={TAG_NAME_MAX}
+                aria-label="Tag name"
+                aria-invalid={Boolean(error)}
+                onChange={(e) => setName(e.target.value)}
+                onKeyDown={(e) => e.key === "Escape" && cancelEdit()}
+                className="h-9 max-w-64"
+              />
+            </div>
             {error && <span className="text-xs text-destructive">{error}</span>}
           </form>
         ) : (
-          <span className={`px-2 py-0.5 text-xs font-medium ${tagColor(tag.id)}`}>
+          <span style={tagStyle(tag)} className="px-2 py-0.5 text-xs font-medium">
             {tag.name}
           </span>
         )}
@@ -104,11 +129,7 @@ export function TagRow({ tag }: { tag: Tag }) {
               <Button
                 size="sm"
                 disabled={busy || !name.trim()}
-                onClick={() =>
-                  name.trim() === tag.name
-                    ? cancelEdit()
-                    : run(() => saveTag(tag.id, name), `Renamed to ${name.trim()}`)
-                }
+                onClick={saveEdit}
                 className="bg-[#B92E36] text-white hover:bg-[#A8262E]"
               >
                 {busy ? "Saving..." : "Save"}
