@@ -11,6 +11,7 @@ async function NewEntryEditor() {
   return (
     <EntryEditor
       entryId={null}
+      canEdit
       initialEntry={EMPTY_ENTRY}
       initialStatus="draft"
       companyOptions={companyOptions}
