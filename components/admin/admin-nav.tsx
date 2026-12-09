@@ -2,34 +2,41 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Building2, Inbox, Pencil, Tag, Users } from "lucide-react";
 
-const links = [
-  { href: "/admin/review", label: "Submissions" },
-  { href: "/admin/entries", label: "Entries" },
-  { href: "/admin/companies", label: "Companies" },
+const NAV = [
+  { href: "/admin/review", label: "Review queue", icon: Inbox },
+  { href: "/admin/entries", label: "Entries", icon: Pencil },
+  { href: "/admin/companies", label: "Companies", icon: Building2 },
+  { href: "/admin/tags", label: "Tags", icon: Tag },
+  { href: "/admin/members", label: "Members", icon: Users },
 ];
 
-export function AdminNav() {
-  const pathname = usePathname();
-
+export function NavLinks({ pathname }: { pathname: string }) {
   return (
-    <nav className="flex flex-col">
-      {links.map((l) => {
-        const active = pathname.startsWith(l.href);
+    <nav className="flex flex-col py-2">
+      {NAV.map(({ href, label, icon: Icon }) => {
+        const active = pathname.startsWith(href);
         return (
           <Link
-            key={l.href}
-            href={l.href}
-            className={`border-l-[3px] px-5 py-2.5 text-sm ${
-                active
-                    ? "border-[#B92E36] bg-muted font-medium text-foreground"
-                    : "border-transparent text-muted-foreground hover:bg-muted/50 hover:text-foreground"
-                }`}
+            key={href}
+            href={href}
+            aria-current={active ? "page" : undefined}
+            className={`flex items-center gap-3 border-l-[3px] px-5 py-2.5 text-sm transition-colors ${
+              active
+                ? "border-[#B92E36] bg-muted font-medium text-foreground"
+                : "border-transparent text-muted-foreground hover:bg-muted/50 hover:text-foreground"
+            }`}
           >
-            {l.label}
+            <Icon className="size-4" />
+            {label}
           </Link>
         );
       })}
     </nav>
   );
+}
+
+export function ActiveNavLinks() {
+  return <NavLinks pathname={usePathname()} />;
 }
