@@ -1,10 +1,13 @@
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
+import { deleteEntries } from "@/app/admin/entries/actions";
 import { EntriesHeader } from "@/components/admin/entries/entries-header";
 import { EntriesFilters } from "@/components/admin/entries/entries-filters";
 import { entriesHref } from "@/components/admin/entries/entries-href";
 import { EntriesTable } from "@/components/admin/entries/entries-table";
 import { EntriesPagination } from "@/components/admin/entries/entries-pagination";
+import { SelectableTable } from "@/components/admin/selection";
+import { getAccess } from "@/lib/admin/access";
 import {
   ENTRIES_PAGE_SIZE,
   listCompanyOptions,
@@ -36,10 +39,11 @@ async function EntriesContent({ searchParams }: Props) {
   const page = Math.max(1, Number(params.page) || 1);
   const sorts = parseSorts(params.sort);
 
-  const [{ rows, total }, companies, tags] = await Promise.all([
+  const [{ rows, total, allIds }, companies, tags, access] = await Promise.all([
     listEntries({ ...params, page, sorts }),
     listCompanyOptions(),
     listTags(),
+    getAccess(),
   ]);
 
   if (rows.length === 0 && total > 0) redirect(entriesHref(params, { page: undefined }));
@@ -51,7 +55,21 @@ async function EntriesContent({ searchParams }: Props) {
       <EntriesHeader total={total} />
       <EntriesFilters companies={companies} tags={tags} />
       <div className="overflow-hidden border bg-card">
-        <EntriesTable entries={rows} filtered={filtered} sorts={sorts} params={params} />
+        <SelectableTable
+          pageIds={rows.map((row) => row.id)}
+          allIds={allIds}
+          one="entry"
+          many="entries"
+          onDelete={deleteEntries}
+        >
+          <EntriesTable
+            entries={rows}
+            filtered={filtered}
+            sorts={sorts}
+            params={params}
+            canDelete={!!access?.can("entries.edit")}
+          />
+        </SelectableTable>
       </div>
       <EntriesPagination page={page} pageSize={ENTRIES_PAGE_SIZE} total={total} params={params} />
     </div>

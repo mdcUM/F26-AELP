@@ -8,7 +8,6 @@ import { PageHeader } from "@/components/page-header";
 import { listPublishedArticles } from "@/lib/articles/queries";
 
 import { CompanyCard } from "@/components/company-card";
-//import { CompanyFilter } from "@/components/company-filter";
 //import { companyCards } from "@/lib/mock-data";
 
 import { Suspense } from "react";
@@ -31,6 +30,7 @@ import { ArticleList } from "@/components/article-list";
 
 import Link from "next/link";
 import { SiteFooter } from "@/components/page-footer";
+import { getHidden } from "@/lib/settings/queries";
 
 
 type Props = { searchParams: Promise<{ tab?: string }> };
@@ -65,10 +65,11 @@ export default function Home({ searchParams }: Props) {
 }
 
 async function HomeTabs({ searchParams }: Props) {
-  const [{ tab }, articles, companies] = await Promise.all([
+  const [{ tab }, articles, companies, hidden] = await Promise.all([
     searchParams,
     listPublishedArticles(),
     getCompanyCards(),
+    getHidden(),
   ]);
 
   return (
@@ -83,11 +84,11 @@ async function HomeTabs({ searchParams }: Props) {
       </TabsList>
 
       <TabsContent value="articles">
-        <ArticleList articles={articles} />
+        <ArticleList articles={articles} hidden={hidden} />
       </TabsContent>
 
       <TabsContent value="companies">
-        <CompanyTab companies={companies} />
+        <CompanyTab companies={companies} hidden={hidden} />
       </TabsContent>
     </Tabs>
   );

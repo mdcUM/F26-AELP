@@ -1,3 +1,4 @@
+import { readLinks } from "@/lib/companies/links";
 import { createClient } from "@/lib/supabase/server";
 import type { CompanyOption, EntryRecord, EntryStatus, Tag } from "@/lib/types";
 
@@ -7,9 +8,8 @@ export async function getEntry(id: number): Promise<EntryRecord | null> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("articles")
-    .select(
-      "id, headline, summary, source_link, date, company_id, is_pinned, status, article_tags(tag_id)",
-    )
+    // Everything, because related_links is missing until its migration has been run.
+    .select("*, article_tags(tag_id)")
     .eq("id", id)
     .maybeSingle();
 
@@ -26,6 +26,7 @@ export async function getEntry(id: number): Promise<EntryRecord | null> {
     is_pinned: data.is_pinned ?? false,
     status: data.status ?? "draft",
     tag_ids: data.article_tags.map((t: { tag_id: number }) => t.tag_id),
+    related_links: readLinks(data.related_links).map((link, i) => ({ ...link, key: `saved-${i}` })),
   };
 }
 
@@ -38,9 +39,9 @@ export async function listCompanyOptions(): Promise<CompanyOption[]> {
 
 export async function listTags(): Promise<Tag[]> {
   const supabase = await createClient();
-  const { data, error } = await supabase.from("tags").select("id, name").order("name");
+  const { data, error } = await supabase.from("tags").select("*").order("name");
   if (error) throw error;
-  return data;
+  return data.map(({ id, name, color }) => ({ id, name, color }));
 }
 
 export const ENTRIES_PAGE_SIZE = 20;
@@ -92,25 +93,38 @@ export type EntryListRow = {
 // One page of entries for the admin table, newest first, plus the total match count.
 export async function listEntries(
   filters: EntryListFilters,
-): Promise<{ rows: EntryListRow[]; total: number }> {
+): Promise<{ rows: EntryListRow[]; total: number; allIds: number[] }> {
   const supabase = await createClient();
   const page = Math.max(1, filters.page ?? 1);
   const from = (page - 1) * ENTRIES_PAGE_SIZE;
 
+  // Every matching id, so "select all" can reach past this page.
+  let idsQuery = supabase.from("articles").select("id");
   let query = supabase
     .from("articles")
-    .select("id, headline, date, status, companies(name), article_tags(tags(id, name))", {
+    .select("id, headline, date, status, companies(name), article_tags(tags(*))", {
       count: "exact",
     });
 
   const q = filters.q?.trim();
-  if (q) query = query.ilike("headline", `%${q}%`);
+  if (q) {
+    query = query.ilike("headline", `%${q}%`);
+    idsQuery = idsQuery.ilike("headline", `%${q}%`);
+  }
 
   // Rows saved before status existed have no value; they count as drafts.
-  if (filters.status === "draft") query = query.or("status.eq.draft,status.is.null");
-  else if (filters.status) query = query.eq("status", filters.status);
+  if (filters.status === "draft") {
+    query = query.or("status.eq.draft,status.is.null");
+    idsQuery = idsQuery.or("status.eq.draft,status.is.null");
+  } else if (filters.status) {
+    query = query.eq("status", filters.status);
+    idsQuery = idsQuery.eq("status", filters.status);
+  }
 
-  if (filters.company) query = query.eq("company_id", Number(filters.company));
+  if (filters.company) {
+    query = query.eq("company_id", Number(filters.company));
+    idsQuery = idsQuery.eq("company_id", Number(filters.company));
+  }
 
   if (filters.tag) {
     const { data: tagged, error } = await supabase
@@ -118,8 +132,10 @@ export async function listEntries(
       .select("article_id")
       .eq("tag_id", Number(filters.tag));
     if (error) throw error;
-    if (tagged.length === 0) return { rows: [], total: 0 };
-    query = query.in("id", tagged.map((t) => t.article_id));
+    if (tagged.length === 0) return { rows: [], total: 0, allIds: [] };
+    const ids = tagged.map((t) => t.article_id);
+    query = query.in("id", ids);
+    idsQuery = idsQuery.in("id", ids);
   }
 
   // Headline and company sorts win; date only breaks ties between them.
@@ -136,13 +152,15 @@ export async function listEntries(
     });
   }
 
-  const { data, error, count } = await query
-    .order("id", { ascending: false })
-    .range(from, from + ENTRIES_PAGE_SIZE - 1);
+  const [{ data, error, count }, { data: ids, error: idsError }] = await Promise.all([
+    query.order("id", { ascending: false }).range(from, from + ENTRIES_PAGE_SIZE - 1),
+    idsQuery,
+  ]);
 
   // Asking for a page past the end is not an error: there is just nothing on it.
-  if (error?.code === "PGRST103") return { rows: [], total: count ?? 0 };
+  if (error?.code === "PGRST103") return { rows: [], total: count ?? 0, allIds: [] };
   if (error) throw error;
+  if (idsError) throw idsError;
 
   type Row = {
     id: number;
@@ -155,6 +173,7 @@ export async function listEntries(
 
   return {
     total: count ?? 0,
+    allIds: ids.map((r) => r.id),
     rows: (data as unknown as Row[]).map((r) => ({
       id: r.id,
       headline: r.headline || "(untitled)",

@@ -34,7 +34,8 @@ export function NumberRangeFilter({
           : `${noun[0].toUpperCase()}${noun.slice(1)}: any`;
 
   return (
-    <Popover>
+    // modal: clicking away only closes this, instead of also opening the table row underneath.
+    <Popover modal>
       <PopoverTrigger asChild>
         <Button variant="outline" className={`${triggerClass} min-w-44 justify-between`}>
           {label}
@@ -142,6 +143,7 @@ export function DateRangeFilter({
 
   return (
     <Popover
+      modal
       onOpenChange={(open) => {
         if (open) setDraft(from || to ? { from, to } : undefined);
         else commit(draft);

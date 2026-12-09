@@ -4,8 +4,9 @@ export type PublicCompany = {
   id: number;
   name: string | null;
   summary: string | null;
-  aelp_publications: string | null;
-  ways_to_act: string | null;
+  // Missing until supabase/migrations/20261213_company_links.sql has been run.
+  publication_links?: unknown;
+  action_links?: unknown;
   // Missing until supabase/migrations/20261209_company_profile_fields.sql has been run.
   industry?: string | null;
   headquarters?: string | null;

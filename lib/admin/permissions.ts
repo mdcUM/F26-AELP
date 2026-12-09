@@ -7,7 +7,7 @@ export const PERMISSION_GROUPS = [
     href: "/admin/review",
     permissions: [
       { key: "review.view", label: "View submissions" },
-      { key: "review.manage", label: "Approve, reject, and add notes" },
+      { key: "review.manage", label: "Move, delete, and add notes" },
     ],
   },
   {
@@ -49,6 +49,15 @@ export const PERMISSION_GROUPS = [
       { key: "members.manage", label: "Invite, change access, and remove members" },
     ],
   },
+  {
+    page: "settings",
+    label: "Settings",
+    href: "/admin/settings",
+    permissions: [
+      { key: "settings.view", label: "View settings" },
+      { key: "settings.manage", label: "Change what the public site shows" },
+    ],
+  },
 ] as const;
 
 export type Page = (typeof PERMISSION_GROUPS)[number]["page"];
@@ -58,7 +67,9 @@ export const ALL_PERMISSIONS = PERMISSION_GROUPS.flatMap((g) =>
   g.permissions.map((p) => p.key),
 ) as Permission[];
 
-export const DEFAULT_PERMISSIONS = ALL_PERMISSIONS.filter((p) => !p.startsWith("members."));
+export const DEFAULT_PERMISSIONS = ALL_PERMISSIONS.filter(
+  (p) => !p.startsWith("members.") && !p.startsWith("settings."),
+);
 
 export function viewPermission(page: Page) {
   return `${page}.view` as Permission;

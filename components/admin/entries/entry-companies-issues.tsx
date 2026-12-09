@@ -9,7 +9,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { tagColor } from "@/lib/entries/tag-colors";
+import { tagStyle } from "@/lib/tags/colors";
 import type { CompanyOption, Tag } from "@/lib/types";
 
 type Props = {
@@ -39,7 +39,8 @@ export function EntryCompaniesIssues({
   onTagsChange,
 }: Props) {
   const company = companyOptions.find((c) => c.id === companyId);
-  const tagName = (id: number) => tagOptions.find((t) => t.id === id)?.name;
+  const tagById = (id: number) => tagOptions.find((t) => t.id === id);
+  const tagName = (id: number) => tagById(id)?.name;
   const availableTags = tagOptions.filter((t) => !tagIds.includes(t.id));
 
   return (
@@ -122,7 +123,8 @@ export function EntryCompaniesIssues({
             {tagIds.map((id) => (
               <span
                 key={id}
-                className={`inline-flex h-7 items-center gap-1.5 px-2 text-xs font-medium ${tagColor(id)}`}
+                style={tagStyle(tagById(id) ?? { id })}
+                className="inline-flex h-7 items-center gap-1.5 px-2 text-xs font-medium"
               >
                 {tagName(id)}
                 <button

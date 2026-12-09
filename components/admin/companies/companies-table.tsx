@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { Pencil } from "lucide-react";
+import { ClickableRow } from "@/components/admin/clickable-row";
 import { buttonVariants } from "@/components/ui/button";
 import { ProfileStatus } from "@/components/admin/companies/profile-status";
 import { DeleteCompanyButton } from "@/components/admin/companies/delete-company-button";
+import { SelectPageCheckbox, SelectRowCheckbox } from "@/components/admin/selection";
 import { companiesHref, type CompaniesParams } from "@/components/admin/companies/companies-href";
 import {
   formatCompanySorts,
@@ -26,9 +28,10 @@ type Props = {
   filtered: boolean;
   sorts: CompanySort[];
   params: CompaniesParams;
+  canDelete: boolean;
 };
 
-export function CompaniesTable({ companies, filtered, sorts, params }: Props) {
+export function CompaniesTable({ companies, filtered, sorts, params, canDelete }: Props) {
   if (companies.length === 0) {
     return (
       <div className="flex flex-col items-center gap-2 px-6 py-16 text-center">
@@ -62,6 +65,11 @@ export function CompaniesTable({ companies, filtered, sorts, params }: Props) {
       <table className="w-full text-left text-sm">
         <thead className="border-b bg-muted/40 text-[11px] tracking-[0.12em] text-muted-foreground uppercase">
           <tr>
+            {canDelete && (
+              <th className="w-px py-3 pl-4">
+                <SelectPageCheckbox />
+              </th>
+            )}
             <SortHeader {...header} column="name" label="Name" />
             <th className="px-4 py-3 font-medium">Summary</th>
             <th className="px-4 py-3 font-medium">Articles</th>
@@ -74,15 +82,24 @@ export function CompaniesTable({ companies, filtered, sorts, params }: Props) {
         </thead>
         <tbody>
           {companies.map((c) => (
-            <tr key={c.id} className="border-b transition-colors last:border-0 hover:bg-muted/30">
-              <td className="px-4 py-4">
-                <Link href={`/admin/companies/${c.id}`} className="font-medium hover:underline">
+            <ClickableRow key={c.id} href={`/admin/companies/${c.id}`}>
+              {canDelete && (
+                <td data-row-control className="w-px cursor-default py-4 pl-4">
+                  <SelectRowCheckbox id={c.id} label={c.name} />
+                </td>
+              )}
+              <td className="min-w-40 px-4 py-4">
+                <Link
+                  href={`/admin/companies/${c.id}`}
+                  className="font-medium hover:underline"
+                >
                   {c.name}
                 </Link>
               </td>
-              <td className="px-4 py-4">
+              {/* Takes the space that's left, so a long summary can't push the buttons off screen. */}
+              <td className="w-full max-w-0 min-w-32 px-4 py-4">
                 {c.summary ? (
-                  <span className="block max-w-md truncate text-muted-foreground" title={c.summary}>
+                  <span className="block truncate text-muted-foreground">
                     {c.summary}
                   </span>
                 ) : (
@@ -95,7 +112,7 @@ export function CompaniesTable({ companies, filtered, sorts, params }: Props) {
               </td>
               <td className="px-4 py-4 whitespace-nowrap">{formatDate(c.createdAt)}</td>
               <td className="px-4 py-4">
-                <div className="flex items-center justify-end gap-2">
+                <div data-row-control className="flex cursor-default items-center justify-end gap-2">
                   <Link
                     href={`/admin/companies/${c.id}`}
                     aria-label={`Edit ${c.name}`}
@@ -104,10 +121,10 @@ export function CompaniesTable({ companies, filtered, sorts, params }: Props) {
                     <Pencil />
                     Edit
                   </Link>
-                  <DeleteCompanyButton id={c.id} name={c.name} />
+                  {canDelete && <DeleteCompanyButton id={c.id} name={c.name} />}
                 </div>
               </td>
-            </tr>
+            </ClickableRow>
           ))}
         </tbody>
       </table>

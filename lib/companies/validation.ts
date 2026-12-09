@@ -1,8 +1,10 @@
+import { hasLinkErrors, type CompanyLink } from "@/lib/companies/links";
+
 export type CompanyInput = {
   name: string;
   summary: string;
-  aelp_publications: string;
-  ways_to_act: string;
+  publication_links: CompanyLink[];
+  action_links: CompanyLink[];
   industry: string;
   headquarters: string;
   key_concerns: string;
@@ -13,8 +15,8 @@ export type CompanyInput = {
 export const EMPTY_COMPANY: CompanyInput = {
   name: "",
   summary: "",
-  aelp_publications: "",
-  ways_to_act: "",
+  publication_links: [],
+  action_links: [],
   industry: "",
   headquarters: "",
   key_concerns: "",
@@ -34,5 +36,7 @@ export function validateCompany(input: CompanyInput): CompanyErrors {
   if (year && (!/^\d{4}$/.test(year) || +year < 1600 || +year > new Date().getFullYear())) {
     errors.founded_year = "Enter a four-digit year, like 1976.";
   }
+  if (hasLinkErrors(input.publication_links)) errors.publication_links = "Check these links.";
+  if (hasLinkErrors(input.action_links)) errors.action_links = "Check these links.";
   return errors;
 }

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist } from "next/font/google";
 import { ThemeProvider } from "next-themes";
 import "./globals.css";
+import { ThemeSwitcher } from "@/components/theme-switcher";
 
 import { Public_Sans, Lora, Source_Serif_4 } from "next/font/google"
 
@@ -39,6 +40,12 @@ export default function RootLayout({
           disableTransitionOnChange
         >
           {children}
+          {/* TEMPORARY: light/dark switch for checking the design. Local only; remove when done. */}
+          {process.env.NODE_ENV === "development" && (
+            <div className="fixed right-4 bottom-4 z-50 border border-border bg-background shadow-md">
+              <ThemeSwitcher />
+            </div>
+          )}
         </ThemeProvider>
       </body>
     </html>

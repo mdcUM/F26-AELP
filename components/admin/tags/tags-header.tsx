@@ -1,6 +1,6 @@
 import { NewTagButton } from "@/components/admin/tags/new-tag-button";
 
-export function TagsHeader({ total }: { total?: number }) {
+export function TagsHeader({ total, usedColors }: { total?: number; usedColors?: string[] }) {
   return (
     <div className="flex flex-wrap items-start justify-between gap-4">
       <div className="flex flex-col gap-2">
@@ -11,7 +11,7 @@ export function TagsHeader({ total }: { total?: number }) {
           )}
         </h1>
       </div>
-      <NewTagButton />
+      <NewTagButton usedColors={usedColors ?? []} />
     </div>
   );
 }

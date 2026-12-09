@@ -3,11 +3,14 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArticleList } from "@/components/article-list";
 import { CompanyFacts, eyebrowClass } from "@/components/company/company-facts";
+import { CompanyLinks } from "@/components/company/company-links";
 import { SiteFooter } from "@/components/page-footer";
 import { SiteNav } from "@/components/site_navigation";
 import { listPublishedArticles } from "@/lib/articles/queries";
+import { readLinks } from "@/lib/companies/links";
 import { getCompanyById } from "@/lib/company-utils";
-import { tagColor } from "@/lib/entries/tag-colors";
+import { getHidden } from "@/lib/settings/queries";
+import { tagStyle } from "@/lib/tags/colors";
 
 const headingClass = "font-editorial text-2xl font-bold text-navy dark:text-foreground";
 
@@ -15,9 +18,10 @@ async function CompanyContent({ params }: { params: Promise<{ id: string }> }) {
   const companyId = Number((await params).id);
   if (!Number.isInteger(companyId)) notFound();
 
-  const [company, articles] = await Promise.all([
+  const [company, articles, hidden] = await Promise.all([
     getCompanyById(companyId),
     listPublishedArticles(companyId),
+    getHidden(),
   ]);
   if (!company) notFound();
 
@@ -25,6 +29,8 @@ async function CompanyContent({ params }: { params: Promise<{ id: string }> }) {
   const tags = [...new Map(articles.flatMap((a) => a.tags).map((t) => [t.id, t])).values()].sort(
     (a, b) => a.name.localeCompare(b.name),
   );
+  const publications = readLinks(company.publication_links);
+  const actions = readLinks(company.action_links);
   // listPublishedArticles returns newest first, with undated articles last.
   const latestArticle = articles[0]?.date ?? null;
 
@@ -67,7 +73,7 @@ async function CompanyContent({ params }: { params: Promise<{ id: string }> }) {
           </h2>
           <ul className="flex flex-wrap gap-2.5">
             {tags.map((tag) => (
-              <li key={tag.id} className={`px-3 py-1.5 text-sm font-semibold ${tagColor(tag.id)}`}>
+              <li key={tag.id} style={tagStyle(tag)} className="px-3 py-1.5 text-sm font-semibold">
                 {tag.name}
               </li>
             ))}
@@ -75,24 +81,24 @@ async function CompanyContent({ params }: { params: Promise<{ id: string }> }) {
         </section>
       )}
 
-      {company.aelp_publications?.trim() && (
-        <section className="flex flex-col gap-3 border-t border-border pt-8">
+      {publications.length > 0 && (
+        <section className="flex flex-col gap-5 border-t border-border pt-8">
           <h2 className={headingClass}>AELP publications</h2>
-          <p className="whitespace-pre-line [overflow-wrap:anywhere]">{company.aelp_publications.trim()}</p>
+          <CompanyLinks links={publications} />
         </section>
       )}
 
-      {company.ways_to_act?.trim() && (
-        <section className="flex flex-col gap-3 border-t border-border pt-8">
+      {actions.length > 0 && (
+        <section className="flex flex-col gap-5 border-t border-border pt-8">
           <h2 className={headingClass}>Ways to act</h2>
-          <p className="whitespace-pre-line [overflow-wrap:anywhere]">{company.ways_to_act.trim()}</p>
+          <CompanyLinks links={actions} />
         </section>
       )}
 
       <section className="flex flex-col gap-5 border-t border-border pt-8">
         <h2 className={headingClass}>Articles ({articles.length})</h2>
         {articles.length > 0 ? (
-          <ArticleList articles={articles} companyName={name} />
+          <ArticleList articles={articles} companyName={name} hidden={hidden} />
         ) : (
           <p className="text-sm text-muted-foreground">No articles yet.</p>
         )}

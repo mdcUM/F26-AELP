@@ -8,13 +8,19 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { saveTag } from "@/app/admin/tags/actions";
+import { TagColorPicker } from "@/components/admin/tags/tag-color-picker";
+import { DEFAULT_TAG_COLORS, tagStyle } from "@/lib/tags/colors";
 import { slugifyTag, TAG_NAME_MAX } from "@/lib/tags/validation";
 
-export function NewTagButton() {
+export function NewTagButton({ usedColors }: { usedColors: string[] }) {
   const router = useRouter();
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
+  // Until one is picked, suggest the first default no other tag is using.
+  const [picked, setPicked] = useState<string | null>(null);
+  const color =
+    picked ?? DEFAULT_TAG_COLORS.find((c) => !usedColors.includes(c)) ?? DEFAULT_TAG_COLORS[0];
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
@@ -22,7 +28,7 @@ export function NewTagButton() {
     e.preventDefault();
     setSaving(true);
     setError(null);
-    const result = await saveTag(null, name);
+    const result = await saveTag(null, name, color);
     setSaving(false);
     if (!result.ok) {
       if (result.sessionExpired) {
@@ -33,7 +39,9 @@ export function NewTagButton() {
       return;
     }
     toast.success(`Added ${name.trim()}`);
+    if (result.warning) toast.warning(result.warning);
     setName("");
+    setPicked(null);
     setOpen(false);
     router.refresh();
   }
@@ -74,7 +82,17 @@ export function NewTagButton() {
               <p className="text-xs text-muted-foreground">Slug: {slugifyTag(name) || "—"}</p>
             )
           )}
-          <div className="flex justify-end gap-2">
+          <div className="flex items-center justify-between gap-3">
+            <span className="shrink-0 text-sm font-medium">Color</span>
+            <span
+              style={tagStyle({ id: 0, color })}
+              className="truncate px-2 py-0.5 text-xs font-medium"
+            >
+              {name.trim() || "Tag name"}
+            </span>
+          </div>
+          <TagColorPicker value={color} onChange={setPicked} usedColors={usedColors} />
+          <div className="mt-1 flex justify-end gap-2">
             <Button type="button" variant="outline" onClick={() => setOpen(false)}>
               Cancel
             </Button>

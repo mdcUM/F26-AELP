@@ -1,38 +1,75 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { CompanyCard } from "@/components/company-card";
 import type { CompanyCardData } from "@/lib/mock-data";
-import { useMemo } from "react";
+import {
+  ActiveFilters,
+  ALL,
+  ChoiceMenu,
+  FilterSelect,
+  type ActiveFilter,
+} from "@/components/filter-select";
+import { countOptions, dateMatcher, dateOptions } from "@/lib/public-filters";
 import { TagFilter } from "@/components/tag-filter";
+import type { HiddenKey } from "@/lib/settings/options";
 
-export function CompanyTab({ companies }: { companies: CompanyCardData[] }) {
+const SORTS = [
+  { value: "articles", label: "Sort: Most articles" },
+  { value: "name", label: "Sort: A to Z" },
+];
+
+export function CompanyTab({
+  companies,
+  hidden,
+}: {
+  companies: CompanyCardData[];
+  /** Filters turned off in Settings. */
+  hidden: HiddenKey[];
+}) {
+  const shown = (key: HiddenKey) => !hidden.includes(key);
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState("articles");
   const [tags, setTags] = useState<string[]>([]);
-  const tagOptions = useMemo(() => {
-    const counts = new Map<string, number>();
-    for (const c of companies) {
-      for (const t of c.allTags ?? c.tags) counts.set(t, (counts.get(t) ?? 0) + 1);
-    }
-    return [...counts]
-      .sort((x, y) => x[0].localeCompare(y[0]))
-      .map(([name, count]) => ({ name, count }));
-  }, [companies]);
+  const [industry, setIndustry] = useState(ALL);
+  const [date, setDate] = useState(ALL);
+
+  const options = useMemo(
+    () => ({
+      industry: countOptions(companies.map((c) => c.industry)),
+      date: dateOptions(companies.map((c) => c.latestDate)),
+      tags: countOptions(companies.flatMap((c) => c.allTags)).map((o) => ({
+        name: o.value,
+        count: o.count ?? 0,
+      })),
+    }),
+    [companies],
+  );
+
+  function clearFilters() {
+    setIndustry(ALL);
+    setDate(ALL);
+    setTags([]);
+  }
+
+  const dateLabel = options.date.find((o) => o.value === date)?.label ?? date;
+  const active: ActiveFilter[] = [
+    ...(industry !== ALL ? [{ label: industry, clear: () => setIndustry(ALL) }] : []),
+    ...(date !== ALL ? [{ label: `Latest article: ${dateLabel}`, clear: () => setDate(ALL) }] : []),
+    ...tags.map((t) => ({ label: t, clear: () => setTags(tags.filter((name) => name !== t)) })),
+  ];
+
+  const inDateRange = date === ALL ? null : dateMatcher(date);
 
   // TODO: replace with a better search (e.g. Elasticsearch) later
   const visible = companies
     .filter((c) => c.name.toLowerCase().includes(query.toLowerCase()))
-    .filter((c) => tags.length === 0 || tags.some((t) => (c.allTags ?? c.tags).includes(t)))
+    .filter((c) => industry === ALL || c.industry === industry)
+    .filter((c) => !inDateRange || inDateRange(c.latestDate))
+    // A company has to have every selected tag, though not all on the same article.
+    .filter((c) => tags.every((t) => c.allTags.includes(t)))
     .sort((a, b) =>
       sort === "articles" ? b.articles - a.articles : a.name.localeCompare(b.name),
     );
@@ -50,46 +87,77 @@ export function CompanyTab({ companies }: { companies: CompanyCardData[] }) {
         />
       </div>
 
-      {/* count + sort */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <TagFilter options={tagOptions} selected={tags} onChange={setTags} />
-        <Select value={sort} onValueChange={setSort}>
-          <SelectTrigger className="h-9 w-[170px] rounded-none text-xs">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent
-            position="popper"
-            sideOffset={4}
-            className="w-(--radix-select-trigger-width) min-w-0 rounded-none"
-          >
-            <SelectItem value="articles">Sort: Most articles</SelectItem>
-            <SelectItem value="name">Sort: A to Z</SelectItem>
-          </SelectContent>
-        </Select>
+      {/* filters, sort */}
+      <div className="grid grid-cols-2 gap-3 sm:flex sm:flex-wrap">
+        {shown("companies.industry") && (
+          <FilterSelect
+            label="Industry"
+            placeholder="Choose industry"
+            allLabel="All industries"
+            options={options.industry}
+            value={industry}
+            onValueChange={setIndustry}
+            className="w-full sm:w-[160px]"
+          />
+        )}
+        {shown("companies.tags") && (
+          <TagFilter options={options.tags} selected={tags} onChange={setTags} />
+        )}
+        {shown("companies.date") && (
+          <FilterSelect
+            label="Latest article"
+            placeholder="Choose latest article"
+            allLabel="Any date"
+            options={options.date}
+            value={date}
+            onValueChange={setDate}
+            className="w-full sm:w-[180px]"
+          />
+        )}
+        <ChoiceMenu
+          label="Sort companies"
+          options={SORTS}
+          value={sort}
+          onValueChange={setSort}
+          className="col-start-2 w-full sm:ml-auto sm:w-[165px]"
+        />
       </div>
-      <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
+
+      {/* count, chosen filters */}
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-muted-foreground">
         <span>
-          Showing {visible.length} companies 
+          Showing {visible.length} {visible.length === 1 ? "company" : "companies"}
         </span>
-        {tags.map((t) => (
-          <button
-            key={t}
-            onClick={() => setTags(tags.filter((n) => n !== t))}
-            className="inline-flex items-center gap-1.5 bg-gray-100 px-2 py-0.5 text-[9px] font-medium text-gray-800 hover:bg-gray-300 dark:bg-white/15 dark:text-white"
-          >
-            {t} ×
-          </button>
-        ))}
+        <ActiveFilters filters={active} onClearAll={clearFilters} />
       </div>
+
+      {visible.length === 0 && (
+        <p className="border-y border-border py-12 text-center text-sm text-muted-foreground">
+          No companies match these filters.{" "}
+          <button
+            className="font-semibold text-brand underline"
+            onClick={() => {
+              setQuery("");
+              clearFilters();
+            }}
+          >
+            Clear filters
+          </button>
+        </p>
+      )}
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         {visible.map((c) => (
           <CompanyCard
             key={c.slug}
             c={c}
-            onTagClick={(t) => {
-              if (!tags.includes(t)) setTags([...tags, t]);
-            }}
+            onTagClick={
+              shown("companies.tags")
+                ? (t) => {
+                    if (!tags.includes(t)) setTags([...tags, t]);
+                  }
+                : undefined
+            }
           />
         ))}
       </div>

@@ -7,12 +7,15 @@ import { ArrowUpRight } from "lucide-react";
 import { toast } from "sonner";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { ConfirmDelete } from "@/components/admin/confirm-delete";
 import { CompanyEntries } from "@/components/admin/companies/company-entries";
 import { CompanyIssues } from "@/components/admin/companies/company-issues";
 import { CompanySection } from "@/components/admin/companies/company-section";
 import { ProfileStatus } from "@/components/admin/companies/profile-status";
-import { saveCompany, saveIssueNotes } from "@/app/admin/companies/actions";
-import { PROFILE_FIELD_LABELS, type ProfileField } from "@/lib/companies/profile-fields";
+import { deleteCompany, saveCompany, saveIssueNotes } from "@/app/admin/companies/actions";
+import { LinkListEditor } from "@/components/admin/companies/link-list-editor";
+import { cleanLinks, type CompanyLink, type LinkDraft } from "@/lib/companies/links";
+import { missingFields, PROFILE_FIELD_LABELS } from "@/lib/companies/profile-fields";
 import type { CompanyProfile } from "@/lib/companies/profile";
 import {
   EMPTY_COMPANY,
@@ -21,7 +24,8 @@ import {
 } from "@/lib/companies/validation";
 
 const FORM_ID = "company-form";
-const FACTS: { key: keyof CompanyInput; label: string; placeholder: string; wide?: boolean }[] = [
+const FACTS: {
+  key: "industry" | "headquarters" | "founded_year" | "key_concerns" | "antitrust_status"; label: string; placeholder: string; wide?: boolean }[] = [
   { key: "industry", label: "Industry", placeholder: "Consumer electronics" },
   { key: "headquarters", label: "Headquarters", placeholder: "Cupertino, California" },
   { key: "founded_year", label: "Founded", placeholder: "1976" },
@@ -31,10 +35,31 @@ const FACTS: { key: keyof CompanyInput; label: string; placeholder: string; wide
 const textareaClass =
   "border-input bg-transparent placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/50 min-h-32 w-full border px-3 py-2 text-sm outline-none focus-visible:ring-3";
 
-function toInput(profile?: CompanyProfile): CompanyInput {
-  if (!profile) return EMPTY_COMPANY;
+type Draft = Omit<CompanyInput, "publication_links" | "action_links"> & {
+  publication_links: LinkDraft[];
+  action_links: LinkDraft[];
+};
+
+function toDraft(profile?: CompanyProfile): Draft {
   const keys = Object.keys(EMPTY_COMPANY) as (keyof CompanyInput)[];
-  return Object.fromEntries(keys.map((key) => [key, profile[key]])) as CompanyInput;
+  const values = Object.fromEntries(
+    keys.map((key) => [key, (profile ?? EMPTY_COMPANY)[key]]),
+  ) as CompanyInput;
+  const withKeys = (links: CompanyLink[]) =>
+    links.map((link, i) => ({ ...link, key: `saved-${i}` }));
+  return {
+    ...values,
+    publication_links: withKeys(values.publication_links),
+    action_links: withKeys(values.action_links),
+  };
+}
+
+function tidy(draft: Draft): Draft {
+  return {
+    ...draft,
+    publication_links: cleanLinks(draft.publication_links),
+    action_links: cleanLinks(draft.action_links),
+  };
 }
 
 function formatDate(iso: string) {
@@ -46,10 +71,16 @@ function formatDate(iso: string) {
   });
 }
 
-export function CompanyEditor({ profile }: { profile?: CompanyProfile }) {
+export function CompanyEditor({
+  profile,
+  canDelete = false,
+}: {
+  profile?: CompanyProfile;
+  canDelete?: boolean;
+}) {
   const router = useRouter();
   const pathname = usePathname();
-  const [saved, setSaved] = useState(() => toInput(profile));
+  const [saved, setSaved] = useState(() => toDraft(profile));
   const [company, setCompany] = useState(saved);
   const [savedNotes, setSavedNotes] = useState<Record<number, string>>(() =>
     Object.fromEntries((profile?.issues ?? []).map((issue) => [issue.id, issue.note])),
@@ -57,19 +88,36 @@ export function CompanyEditor({ profile }: { profile?: CompanyProfile }) {
   const [notes, setNotes] = useState(savedNotes);
   const [errors, setErrors] = useState<CompanyErrors>({});
   const [saving, setSaving] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const articleCount = profile?.entries.length ?? 0;
 
-  const fields = Object.keys(PROFILE_FIELD_LABELS) as ProfileField[];
-  const missing = fields.filter((field) => !company[field].trim());
+  // Link rows that are still empty aren't saved, so they don't count as changes.
+  const tidied = tidy(company);
+  const missing = missingFields(tidied);
   const changedNotes = Object.keys(notes)
     .map(Number)
     .filter((tagId) => notes[tagId] !== savedNotes[tagId]);
   const dirty =
     changedNotes.length > 0 ||
-    (Object.keys(company) as (keyof CompanyInput)[]).some((key) => company[key] !== saved[key]);
+    JSON.stringify(tidied) !== JSON.stringify(saved);
   const title = company.name.trim() || (profile ? "Untitled company" : "New company");
 
-  function update<K extends keyof CompanyInput>(key: K, value: CompanyInput[K]) {
+  function update<K extends keyof Draft>(key: K, value: Draft[K]) {
     setCompany((prev) => ({ ...prev, [key]: value }));
+  }
+
+  async function handleDelete() {
+    if (!profile) return;
+    setDeleting(true);
+    const result = await deleteCompany(profile.id);
+    setDeleting(false);
+    if (!result.ok) {
+      toast.error(result.message ?? "Could not delete company.");
+      return;
+    }
+    toast.success(`Deleted ${profile.name}`);
+    router.push("/admin/companies");
+    router.refresh();
   }
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -77,7 +125,7 @@ export function CompanyEditor({ profile }: { profile?: CompanyProfile }) {
     setSaving(true);
     setErrors({});
 
-    const result = await saveCompany(profile?.id ?? null, company);
+    const result = await saveCompany(profile?.id ?? null, tidied);
     if (!result.ok) {
       setSaving(false);
       if (result.sessionExpired) {
@@ -85,10 +133,11 @@ export function CompanyEditor({ profile }: { profile?: CompanyProfile }) {
         return;
       }
       setErrors(result.errors ?? {});
-      if (result.message) toast.error(result.message);
+      toast.error(result.message ?? "Some fields need fixing before this can be saved.");
       return;
     }
-    setSaved(company);
+    setSaved(tidied);
+    setCompany(tidied);
 
     if (profile && changedNotes.length > 0) {
       const notesResult = await saveIssueNotes(
@@ -122,6 +171,7 @@ export function CompanyEditor({ profile }: { profile?: CompanyProfile }) {
     { id: "facts", label: "Company facts" },
     { id: "intro", label: "Intro" },
     { id: "publications", label: "AELP publications" },
+    { id: "actions", label: "Ways to act" },
     { id: "issues", label: `Issues · ${profile?.issues.length ?? 0}` },
     { id: "entries", label: `Entries · ${profile?.entries.length ?? 0}` },
   ];
@@ -222,13 +272,28 @@ export function CompanyEditor({ profile }: { profile?: CompanyProfile }) {
           <CompanySection
             id="publications"
             title="AELP publications"
-            description="Reports, letters, and other AELP work about this company."
+            description="Links to reports, letters, and other AELP work about this company. Drag to set the order they're shown in."
           >
-            <textarea
-              aria-label="AELP publications"
-              className={textareaClass}
-              value={company.aelp_publications}
-              onChange={(e) => update("aelp_publications", e.target.value)}
+            <LinkListEditor
+              id="publication-links"
+              links={company.publication_links}
+              onChange={(links) => update("publication_links", links)}
+              showErrors={Boolean(errors.publication_links)}
+              titlePlaceholder="See what we wrote"
+            />
+          </CompanySection>
+
+          <CompanySection
+            id="actions"
+            title="Ways to act"
+            description="Petitions, forms, and other things visitors can do. Drag to set the order they're shown in."
+          >
+            <LinkListEditor
+              id="action-links"
+              links={company.action_links}
+              onChange={(links) => update("action_links", links)}
+              showErrors={Boolean(errors.action_links)}
+              titlePlaceholder="Sign the petition"
             />
           </CompanySection>
 
@@ -279,6 +344,23 @@ export function CompanyEditor({ profile }: { profile?: CompanyProfile }) {
               ))}
             </ul>
           </nav>
+
+          {profile && canDelete && (
+            <ConfirmDelete
+              label="Delete company"
+              title={articleCount > 0 ? `${profile.name} can't be deleted yet` : `Delete ${profile.name}?`}
+              description={
+                articleCount > 0
+                  ? `It has ${articleCount} article${articleCount === 1 ? "" : "s"}. Delete them or move them to another company first.`
+                  : "Its profile and issue notes will be gone for good. This can't be undone."
+              }
+              confirmLabel="Delete company"
+              canConfirm={articleCount === 0}
+              disabled={deleting}
+              onDelete={handleDelete}
+              className="h-10 w-full"
+            />
+          )}
         </aside>
       </div>
     </div>
