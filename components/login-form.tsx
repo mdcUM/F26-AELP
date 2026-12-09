@@ -1,126 +1,104 @@
 "use client";
 
-import { cn } from "@/lib/utils";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
-import { useSearchParams } from "next/navigation";
+import {
+  AuthCard,
+  AuthError,
+  AuthLink,
+  authButtonClass,
+  authInputClass,
+} from "@/components/auth/auth-ui";
 
-export function LoginForm({
-  className,
-  ...props
-}: React.ComponentPropsWithoutRef<"div">) {
+function safeNext(next: string | null) {
+  if (!next) return "/admin";
+  try {
+    const url = new URL(next, "http://local");
+    return url.origin === "http://local" ? url.pathname + url.search + url.hash : "/admin";
+  } catch {
+    return "/admin";
+  }
+}
+
+export function LoginForm() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
-  const router = useRouter();
-  const searchParams = useSearchParams();
 
-  const handleLogin = async (e: React.SubmitEvent<HTMLFormElement>) => {
+  async function handleLogin(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const supabase = createClient();
     setIsLoading(true);
     setError(null);
 
-    try {
-      const { error } = await supabase.auth.signInWithPassword({
-        email,
-        password,
-      });
-      if (error) throw error;
-      // Update this route to redirect to an authenticated route. The user already has an active session.
-
-      const next = searchParams.get("next");
-
-      let destination;
-
-      if (!next) {
-        destination = "/admin";
-      } else {
-
-        try {
-          // pretty much just makes sure its a same origin url
-          const url = new URL(next, "http://local");
-
-          if (url.origin === "http://local") {
-            destination = url.pathname + url.search + url.hash;
-          } else {
-            destination = "/admin";
-          }
-        } catch {
-          destination = "/admin";
-        }
-      }
-
-      router.push(destination);
-    } catch (error: unknown) {
-      setError(error instanceof Error ? error.message : "An error occurred");
-    } finally {
+    const { error } = await createClient().auth.signInWithPassword({ email, password });
+    if (error) {
+      setError(
+        /invalid login/i.test(error.message) ? "That email and password don't match." : error.message,
+      );
       setIsLoading(false);
+      return;
     }
-  };
+    router.push(safeNext(searchParams.get("next")));
+  }
 
   return (
-    <div className={cn("flex flex-col gap-6", className)} {...props}>
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-2xl">Login</CardTitle>
-          <CardDescription>
-            Enter your email below to login to your account
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={handleLogin}>
-            <div className="flex flex-col gap-6">
-              <div className="grid gap-2">
-                <Label htmlFor="email">Email</Label>
-                <Input
-                  id="email"
-                  type="email"
-                  placeholder="m@example.com"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                />
-              </div>
-              <div className="grid gap-2">
-                <div className="flex items-center">
-                  <Label htmlFor="password">Password</Label>
-                  <Link
-                    href="/auth/forgot-password"
-                    className="ml-auto inline-block text-sm underline-offset-4 hover:underline"
-                  >
-                    Forgot your password?
-                  </Link>
-                </div>
-                <Input
-                  id="password"
-                  type="password"
-                  required
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                />
-              </div>
-              {error && <p className="text-sm text-red-500">{error}</p>}
-              <Button type="submit" className="w-full" disabled={isLoading}>
-                {isLoading ? "Logging in..." : "Login"}
-              </Button>
-            </div>
-          </form>
-        </CardContent>
-      </Card>
-    </div>
+    <AuthCard
+      eyebrow="Editor sign in"
+      title="Log in"
+      description="Use the email the owner added you with."
+      footer={
+        <>
+          New editor? <AuthLink href="/auth/sign-up">Set up your account</AuthLink>
+        </>
+      }
+    >
+      <form onSubmit={handleLogin} className="flex flex-col gap-5">
+        <div className="grid gap-2">
+          <Label htmlFor="email">Email</Label>
+          <Input
+            id="email"
+            type="email"
+            autoComplete="email"
+            placeholder="name@example.org"
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            className={authInputClass}
+          />
+        </div>
+        <div className="grid gap-2">
+          <div className="flex items-center">
+            <Label htmlFor="password">Password</Label>
+            <Link
+              href="/auth/forgot-password"
+              className="ml-auto text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+            >
+              Forgot password?
+            </Link>
+          </div>
+          <Input
+            id="password"
+            type="password"
+            autoComplete="current-password"
+            required
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            className={authInputClass}
+          />
+        </div>
+        <AuthError message={error} />
+        <Button type="submit" className={authButtonClass} disabled={isLoading}>
+          {isLoading ? "Logging in..." : "Log in"}
+        </Button>
+      </form>
+    </AuthCard>
   );
 }

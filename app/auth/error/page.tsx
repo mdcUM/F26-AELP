@@ -1,51 +1,36 @@
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Suspense } from "react";
+import { AuthCard, AuthLink, AuthShell } from "@/components/auth/auth-ui";
 
-async function ErrorContent({
-  searchParams,
-}: {
-  searchParams: Promise<{ error: string }>;
-}) {
-  const params = await searchParams;
+type Props = { searchParams: Promise<{ error?: string }> };
 
-  return (
-    <>
-      {params?.error ? (
-        <p className="text-sm text-muted-foreground">
-          Code error: {params.error}
-        </p>
-      ) : (
-        <p className="text-sm text-muted-foreground">
-          An unspecified error occurred.
-        </p>
-      )}
-    </>
-  );
+async function ErrorMessage({ searchParams }: Props) {
+  const { error } = await searchParams;
+  return <>{error ? `Details: ${error}` : "An unknown error occurred."}</>;
 }
 
-export default function Page({
-  searchParams,
-}: {
-  searchParams: Promise<{ error: string }>;
-}) {
+export default function Page({ searchParams }: Props) {
   return (
-    <div className="flex min-h-svh w-full items-center justify-center p-6 md:p-10">
-      <div className="w-full max-w-sm">
-        <div className="flex flex-col gap-6">
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-2xl">
-                Sorry, something went wrong.
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
+    <AuthShell>
+      <AuthCard
+        eyebrow="Something went wrong"
+        title="That link didn't work"
+        description={
+          <div className="flex flex-col gap-2">
+            <p>It may have expired or already been used.</p>
+            <p>
               <Suspense>
-                <ErrorContent searchParams={searchParams} />
+                <ErrorMessage searchParams={searchParams} />
               </Suspense>
-            </CardContent>
-          </Card>
-        </div>
-      </div>
-    </div>
+            </p>
+          </div>
+        }
+        footer={
+          <>
+            <AuthLink href="/auth/login">Log in</AuthLink> or{" "}
+            <AuthLink href="/auth/forgot-password">get a new link</AuthLink>
+          </>
+        }
+      />
+    </AuthShell>
   );
 }

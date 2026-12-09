@@ -23,7 +23,7 @@ export function EntryPublicationPanel({ status, saving, onSave }: Props) {
 
         <div className="flex flex-col gap-2">
           <Button
-            className="h-10 bg-[#c41f2c] text-white hover:bg-[#a51a25]"
+            className="h-10 bg-[#B92E36] text-white hover:bg-[#A8262E]"
             disabled={saving}
             onClick={() => onSave("published")}
           >
