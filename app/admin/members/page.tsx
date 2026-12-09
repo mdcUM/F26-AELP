@@ -62,10 +62,6 @@ async function Members({ searchParams }: Props) {
             Members
             <span className="ml-3 font-normal text-muted-foreground">{total}</span>
           </h1>
-          <p className="text-sm text-muted-foreground">
-            Everyone who can sign in to the admin side. Invite editors and choose what each one can
-            see and change.
-          </p>
         </div>
         {canManage && <InviteEditor />}
       </div>

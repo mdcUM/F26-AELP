@@ -95,18 +95,41 @@ export async function transferOwnership(userId: string): Promise<MemberResult> {
   const access = await getAccess();
   if (!access) return SESSION_EXPIRED;
   if (access.role !== "owner") return { ok: false, message: "Only the owner can do that." };
+  if (userId === access.user.id) return { ok: false, message: "You can't transfer ownership to yourself." };
 
-  const target = await editorTarget(userId, access.user.id);
-  if ("error" in target) return { ok: false, message: target.error! };
+  const supabase = createAdminClient();
+  const { data, error: targetError } = await supabase.auth.admin.getUserById(userId);
+  if (targetError || !data.user) return { ok: false, message: "That member no longer exists." };
 
-  const { error } = await target.supabase.auth.admin.updateUserById(userId, {
-    app_metadata: { role: "owner", permissions: [] },
-  });
-  if (error) return { ok: false, message: error.message };
+  const { role: targetRole, permissions: targetPermissions } = readAccess(data.user.app_metadata);
+  const targetIsOwner = targetRole === "owner";
+  if (!targetIsOwner) {
+    const { error } = await supabase.auth.admin.updateUserById(userId, {
+      app_metadata: { role: "owner", permissions: [] },
+    });
+    if (error) return { ok: false, message: error.message };
+  }
 
-  const { error: demoteError } = await target.supabase.auth.admin.updateUserById(access.user.id, {
+  const { error: demoteError } = await supabase.auth.admin.updateUserById(access.user.id, {
     app_metadata: { role: "editor", permissions: ALL_PERMISSIONS },
   });
-  if (demoteError) return { ok: false, message: demoteError.message };
+  if (demoteError) {
+    if (!targetIsOwner) {
+      const { error: rollbackError } = await supabase.auth.admin.updateUserById(userId, {
+        app_metadata: { role: "editor", permissions: targetPermissions },
+      });
+      if (!rollbackError) return { ok: false, message: demoteError.message };
+
+      return {
+        ok: false,
+        message: `${demoteError.message} Ownership rollback also failed: ${rollbackError.message}. Retry the transfer to finish.`,
+      };
+    }
+
+    return {
+      ok: false,
+      message: `${demoteError.message} The target is now an owner; retry the transfer to finish.`,
+    };
+  }
   return done();
 }

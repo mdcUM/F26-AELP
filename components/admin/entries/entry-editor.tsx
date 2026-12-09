@@ -16,6 +16,7 @@ import { StatusBadge } from "./status-badge";
 
 type Props = {
   entryId: number | null;
+  canEdit: boolean;
   initialEntry: EntryInput;
   initialStatus: EntryStatus;
   companyOptions: CompanyOption[];
@@ -24,6 +25,7 @@ type Props = {
 
 export function EntryEditor({
   entryId,
+  canEdit,
   initialEntry,
   initialStatus,
   companyOptions,
@@ -93,7 +95,7 @@ export function EntryEditor({
       </div>
 
       <div className="grid items-start gap-6 lg:grid-cols-[1fr_300px]">
-        <div className="flex flex-col gap-6">
+        <fieldset disabled={!canEdit} className="flex min-w-0 flex-col gap-6 border-0 p-0">
           <EntryDetailsForm entry={entry} errors={errors} onChange={update} />
           <EntryCompaniesIssues
             companyId={entry.company_id}
@@ -106,10 +108,10 @@ export function EntryEditor({
             onPinnedChange={(isPinned) => update("is_pinned", isPinned)}
             onTagsChange={(tagIds) => update("tag_ids", tagIds)}
           />
-        </div>
+        </fieldset>
         <aside className="flex flex-col gap-6">
-          <EntryPublicationPanel status={status} saving={saving} onSave={save} />
-          {entryId !== null && (
+          {canEdit && <EntryPublicationPanel status={status} saving={saving} onSave={save} />}
+          {canEdit && entryId !== null && (
             <DeleteEntryButton
               id={entryId}
               headline={initialEntry.headline}
