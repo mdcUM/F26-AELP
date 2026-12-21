@@ -2,6 +2,7 @@ import Link from "next/link";
 import { X } from "lucide-react";
 import { ReviewActionsBar } from "@/components/admin/review/review-actions-bar";
 import { ReviewNotes } from "@/components/admin/review/review-notes";
+import { readCategoryAnswers } from "@/lib/submission-options";
 import { getAccess } from "@/lib/admin/access";
 import { reviewHref, statusLabel, type ReviewTab } from "@/lib/review/statuses";
 import { createClient } from "@/lib/supabase/server";
@@ -58,6 +59,7 @@ export async function ReviewDetails({
     timeStyle: "short",
     timeZone: "America/New_York",
   });
+  const categoryAnswers = readCategoryAnswers(s.category_answers);
   const canManage = !!access?.can("review.manage");
 
   return (
@@ -99,6 +101,17 @@ export async function ReviewDetails({
           <Detail label="Timeframe" value={s.timeframe} />
           <Detail label="Reporter role" value={s.reporter_role} />
         </dl>
+
+        {categoryAnswers.length > 0 && (
+          <section>
+            <h3 className={labelClass}>Additional form answers</h3>
+            <dl className="grid grid-cols-2 gap-6 border p-4">
+              {categoryAnswers.map(({ id, label, value }) => (
+                <Detail key={id} label={label} value={value} />
+              ))}
+            </dl>
+          </section>
+        )}
 
         <dl className="grid grid-cols-2 gap-6 border-l-[3px] border-[#B92E36] bg-muted/40 px-4 py-3">
           <Detail label="OK to follow up" value={s.follow_up_ok ? "Yes" : "No"} />

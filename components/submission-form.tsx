@@ -14,12 +14,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { submitSubmission } from "@/app/submit/actions";
-import {
-  INDUSTRIES,
-  REPORTER_ROLES,
-  STATES,
-  TIMEFRAMES,
-} from "@/lib/submission-options";
+import type { CategoryAnswer, SubmissionOptions } from "@/lib/submission-options";
 import type { HiddenKey } from "@/lib/settings/options";
 
 export type SubmissionPayload = {
@@ -29,12 +24,13 @@ export type SubmissionPayload = {
   state: string;
   timeframe: string;
   reporterRole: string;
+  categoryAnswers: CategoryAnswer[];
   email: string;
   followUpOk: boolean;
   website: string; //honeypot: hidden from humans
 };
 
-type Errors = Partial<Record<keyof SubmissionPayload, string>>;
+type Errors = Partial<Record<keyof SubmissionPayload | `category-${string}`, string>>;
 
 const labelClass = "text-[11px] font-bold uppercase tracking-[0.1em]";
 const inputClass = "h-11 rounded-none border-navy/40 px-3 text-sm dark:border-white/30";
@@ -60,7 +56,7 @@ function SelectField(props: {
   const { id, label, options, placeholder, error } = props;
   return (
     <div className="grid min-w-0 content-start gap-2">
-      <Label htmlFor={id} className={labelClass}>
+      <Label htmlFor={id} className={`${labelClass} [overflow-wrap:anywhere]`}>
         {label}
       </Label>
       <Select name={id}>
@@ -78,7 +74,7 @@ function SelectField(props: {
           className="max-h-72 w-(--radix-select-trigger-width) min-w-0 rounded-none [&_*]:rounded-none"
         >
           {options.map((o) => (
-            <SelectItem key={o} value={o}>
+            <SelectItem key={o} value={o} className="[overflow-wrap:anywhere]">
               {o}
             </SelectItem>
           ))}
@@ -90,9 +86,9 @@ function SelectField(props: {
 }
 
 const DETAIL_FIELDS = [
-  { id: "state", label: "Where? (state)", options: STATES, placeholder: "Select a state" },
-  { id: "timeframe", label: "When did this happen?", options: TIMEFRAMES, placeholder: "Select" },
-  { id: "reporterRole", label: "You are a...", options: REPORTER_ROLES, placeholder: "Select" },
+  { id: "state", label: "Where? (state)", placeholder: "Select a state" },
+  { id: "timeframe", label: "When did this happen?", placeholder: "Select" },
+  { id: "reporterRole", label: "You are a...", placeholder: "Select" },
 ] as const;
 
 type Shown = (key: HiddenKey) => boolean;
@@ -116,10 +112,19 @@ function validate(p: SubmissionPayload, shown: Shown): Errors {
   if (shown("form.reporterRole") && !p.reporterRole) {
     errors.reporterRole = "Select your role.";
   }
+  for (const { id, value } of p.categoryAnswers) {
+    if (!value) errors[`category-${id}`] = "Select an option.";
+  }
   return errors;
 }
 
-export function SubmissionForm({ hidden }: { hidden: HiddenKey[] }) {
+export function SubmissionForm({
+  hidden,
+  options,
+}: {
+  hidden: HiddenKey[];
+  options: SubmissionOptions;
+}) {
   const shown: Shown = (key) => !hidden.includes(key);
   const [errors, setErrors] = useState<Errors>({});
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
@@ -128,7 +133,7 @@ export function SubmissionForm({ hidden }: { hidden: HiddenKey[] }) {
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const data = new FormData(e.currentTarget);
-    const get = (key: keyof SubmissionPayload) => String(data.get(key) ?? "");
+    const get = (key: string) => String(data.get(key) ?? "");
     const payload: SubmissionPayload = {
       company: get("company"),
       industry: get("industry"),
@@ -136,6 +141,11 @@ export function SubmissionForm({ hidden }: { hidden: HiddenKey[] }) {
       state: get("state"),
       timeframe: get("timeframe"),
       reporterRole: get("reporterRole"),
+      categoryAnswers: options.categories.map(({ id, label }) => ({
+        id,
+        label,
+        value: get(`category-${id}`),
+      })),
       email: get("email"),
       followUpOk: data.get("followUpOk") === "on",
       website: get("website"),
@@ -225,7 +235,7 @@ export function SubmissionForm({ hidden }: { hidden: HiddenKey[] }) {
           <SelectField
             id="industry"
             label="Industry"
-            options={INDUSTRIES}
+            options={options.industry}
             placeholder="Select an industry"
             error={errors.industry}
           />
@@ -252,7 +262,22 @@ export function SubmissionForm({ hidden }: { hidden: HiddenKey[] }) {
           className={`grid gap-x-4 gap-y-7 ${["", "sm:grid-cols-2", "sm:grid-cols-3"][details.length - 1]}`}
         >
           {details.map((field) => (
-            <SelectField key={field.id} {...field} error={errors[field.id]} />
+            <SelectField key={field.id} {...field} options={options[field.id]} error={errors[field.id]} />
+          ))}
+        </div>
+      )}
+
+      {options.categories.length > 0 && (
+        <div className="grid gap-x-4 gap-y-7 sm:grid-cols-2">
+          {options.categories.map(({ id, label, options: choices }) => (
+            <SelectField
+              key={id}
+              id={`category-${id}`}
+              label={label}
+              options={choices}
+              placeholder="Select"
+              error={errors[`category-${id}`]}
+            />
           ))}
         </div>
       )}

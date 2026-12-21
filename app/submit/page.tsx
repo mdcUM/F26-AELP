@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { SubmissionForm } from "@/components/submission-form";
 import { SubmitHeader } from "@/components/submit-header";
-import { getHidden } from "@/lib/settings/queries";
+import { getSubmissionSettings } from "@/lib/settings/queries";
 
 const STEPS = [
   { title: "We read every report.", body: "AELP staff review each submission by hand." },
@@ -33,12 +33,14 @@ function Steps({ steps }: { steps: typeof STEPS }) {
 
 // No email question means no follow-up, so that step goes too.
 async function CurrentSteps() {
-  const hidden = await getHidden();
+  const { hidden } = await getSubmissionSettings();
   return <Steps steps={hidden.includes("form.contact") ? STEPS.slice(0, 2) : STEPS} />;
 }
 
 async function CurrentForm() {
-  return <SubmissionForm hidden={await getHidden()} />;
+  const { hidden, options, updatedAt } = await getSubmissionSettings();
+  if (!options || !updatedAt) return <p role="alert">Couldn’t load the form. Please try again later.</p>;
+  return <SubmissionForm hidden={hidden} options={options} />;
 }
 
 export default function SubmitPage() {
