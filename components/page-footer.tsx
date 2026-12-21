@@ -1,3 +1,5 @@
+import Image from "next/image";
+
 const links = [
   { label: "About AELP", href: "https://www.economicliberties.us/about/" },
   { label: "Learn more", href: "https://www.economicliberties.us/learn/" },
@@ -30,17 +32,14 @@ export function SiteFooter() {
           target="_blank"
           rel="noopener noreferrer"
           aria-label="American Economic Liberties Project home"
-          className="flex items-center justify-center bg-brand p-10 transition-opacity hover:opacity-90"
+          className="flex items-center justify-center bg-[#ee2940] p-10 transition-opacity hover:opacity-90"
         >
-          <span className="pl-[0.32em] text-center text-lg font-bold uppercase leading-[1.7] tracking-[0.32em] text-white">
-            American
-            <br />
-            Economic
-            <br />
-            Liberties
-            <br />
-            Project
-          </span>
+         <Image
+            src="/logo.png"
+            width={230}
+            height={230}
+            alt="American Economic Liberties Project logo"
+          />
         </a>
       </div>
     </footer>
