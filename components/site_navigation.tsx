@@ -1,15 +1,16 @@
 import Link from "next/link";
-import { buttonVariants } from "@/components/ui/button";
+import { SiteLogo } from "@/components/site-logo";
 
 export function SiteNav() {
   return (
-    <nav className="w-full flex justify-center border-b border-b-foreground/10 h-16">
-      <div className="w-full max-w-5xl flex justify-between items-center p-3 px-5 text-sm">
-        <Link href="/" className="font-semibold">
-          AELP
-        </Link>
-        <Link href="/submit" className={buttonVariants({ size: "sm" })}>
-          Submit a tip
+    <nav aria-label="Main" className="w-full border-b border-border">
+      <div className="mx-auto flex w-full max-w-6xl items-center justify-between px-6 py-4">
+        <SiteLogo />
+        <Link
+          href="/submit"
+          className="border border-navy px-4 py-2 text-[11px] font-bold uppercase tracking-[0.14em] text-navy transition-colors hover:bg-navy hover:text-white dark:border-white/40 dark:text-white"
+        >
+          Report a monopoly
         </Link>
       </div>
     </nav>

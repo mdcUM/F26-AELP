@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { Pencil } from "lucide-react";
+import { ClickableRow } from "@/components/admin/clickable-row";
 import { buttonVariants } from "@/components/ui/button";
 import { DeleteEntryButton } from "@/components/admin/entries/delete-entry-button";
+import { SelectPageCheckbox, SelectRowCheckbox } from "@/components/admin/selection";
 import { StatusBadge } from "@/components/admin/entries/status-badge";
 import { entriesHref, type EntriesParams } from "@/components/admin/entries/entries-href";
 import {
@@ -11,15 +13,7 @@ import {
   type EntrySortColumn,
   type SortDir,
 } from "@/lib/entries/queries";
-
-const TAG_COLORS = [
-  "bg-pink-100 text-pink-800",
-  "bg-amber-100 text-amber-800",
-  "bg-violet-100 text-violet-800",
-  "bg-emerald-100 text-emerald-800",
-  "bg-sky-100 text-sky-800",
-  "bg-orange-100 text-orange-800",
-];
+import { tagStyle } from "@/lib/tags/colors";
 
 function formatDate(date: string | null) {
   if (!date) return null;
@@ -36,9 +30,10 @@ type Props = {
   filtered: boolean;
   sorts: EntrySort[];
   params: EntriesParams;
+  canDelete: boolean;
 };
 
-export function EntriesTable({ entries, filtered, sorts, params }: Props) {
+export function EntriesTable({ entries, filtered, sorts, params, canDelete }: Props) {
   if (entries.length === 0) {
     return (
       <div className="flex flex-col items-center gap-2 px-6 py-16 text-center">
@@ -74,6 +69,11 @@ export function EntriesTable({ entries, filtered, sorts, params }: Props) {
       <table className="w-full text-left text-sm">
         <thead className="border-b bg-muted/40 text-[11px] tracking-[0.12em] text-muted-foreground uppercase">
           <tr>
+            {canDelete && (
+              <th className="w-px py-3 pl-4">
+                <SelectPageCheckbox />
+              </th>
+            )}
             <SortHeader {...header} column="headline" label="Headline" />
             <SortHeader {...header} column="company" label="Company" />
             <th className="px-4 py-3 font-medium">Tags</th>
@@ -88,13 +88,18 @@ export function EntriesTable({ entries, filtered, sorts, params }: Props) {
           {entries.map((e) => {
             const date = formatDate(e.date);
             return (
-              <tr key={e.id} className="border-b transition-colors last:border-0 hover:bg-muted/30">
+              <ClickableRow key={e.id} href={`/admin/entries/${e.id}`}>
+                {canDelete && (
+                  <td data-row-control className="w-px cursor-default py-4 pl-4">
+                    <SelectRowCheckbox id={e.id} label={e.headline} />
+                  </td>
+                )}
                 <td className="max-w-md px-4 py-4">
                   <Link
                     href={`/admin/entries/${e.id}`}
-                    className="line-clamp-2 font-medium hover:underline"
+                    className="font-medium hover:underline"
                   >
-                    {e.headline}
+                    <span className="line-clamp-2">{e.headline}</span>
                   </Link>
                 </td>
                 <td className="px-4 py-4">
@@ -106,7 +111,8 @@ export function EntriesTable({ entries, filtered, sorts, params }: Props) {
                     {e.tags.map((t) => (
                       <span
                         key={t.id}
-                        className={`px-2 py-1 text-xs font-medium whitespace-nowrap ${TAG_COLORS[t.id % TAG_COLORS.length]}`}
+                        style={tagStyle(t)}
+                        className="px-2 py-1 text-xs font-medium whitespace-nowrap"
                       >
                         {t.name}
                       </span>
@@ -120,7 +126,7 @@ export function EntriesTable({ entries, filtered, sorts, params }: Props) {
                   <StatusBadge status={e.status} />
                 </td>
                 <td className="px-4 py-4 text-right">
-                  <div className="flex items-center justify-end gap-2">
+                  <div data-row-control className="flex cursor-default items-center justify-end gap-2">
                     <Link
                       href={`/admin/entries/${e.id}`}
                       aria-label={`Edit ${e.headline}`}
@@ -129,10 +135,10 @@ export function EntriesTable({ entries, filtered, sorts, params }: Props) {
                       <Pencil />
                       Edit
                     </Link>
-                    <DeleteEntryButton id={e.id} headline={e.headline} />
+                    {canDelete && <DeleteEntryButton id={e.id} headline={e.headline} />}
                   </div>
                 </td>
-              </tr>
+              </ClickableRow>
             );
           })}
         </tbody>

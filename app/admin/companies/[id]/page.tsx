@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { CompanyEditor } from "@/components/admin/companies/company-editor";
+import { getAccess } from "@/lib/admin/access";
 import { getCompanyProfile } from "@/lib/companies/profile";
 
 async function EditCompany({ params }: { params: Promise<{ id: string }> }) {
@@ -15,7 +16,14 @@ async function EditCompany({ params }: { params: Promise<{ id: string }> }) {
   const profile = await getCompanyProfile(companyId);
   if (!profile) notFound();
 
-  return <CompanyEditor key={profile.id} profile={profile} />;
+  const access = await getAccess();
+  return (
+    <CompanyEditor
+      key={profile.id}
+      profile={profile}
+      canDelete={!!access?.can("companies.delete")}
+    />
+  );
 }
 
 export default function EditCompanyPage({ params }: { params: Promise<{ id: string }> }) {

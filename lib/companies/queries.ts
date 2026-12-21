@@ -1,7 +1,9 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import type { CompanyCardData } from "@/lib/mock-data";
-import { PROFILE_FIELD_LABELS, type ProfileField } from "@/lib/companies/profile-fields";
+import { readLinks } from "@/lib/companies/links";
+import { missingFields, type ProfileField } from "@/lib/companies/profile-fields";
+import type { Tag } from "@/lib/types";
 
 export const COMPANIES_PAGE_SIZE = 20;
 
@@ -64,12 +66,12 @@ export async function listCompanies({
   filters: CompanyFilters;
   page: number;
   sorts: CompanySort[];
-}): Promise<{ rows: CompanyListRow[]; total: number }> {
+}): Promise<{ rows: CompanyListRow[]; total: number; allIds: number[]; withArticles: number[] }> {
   const supabase = createAdminClient();
 
   let query = supabase
     .from("companies")
-    .select("id, name, summary, aelp_publications, created_at, articles(count)");
+    .select("*, articles(count)");
 
   const search = filters.q?.trim();
   if (search) query = query.ilike("name", `%${search}%`);
@@ -91,12 +93,12 @@ export async function listCompanies({
     id: number;
     name: string | null;
     summary: string | null;
-    aelp_publications: string | null;
+    // Missing until the company links migration has been run.
+    publication_links?: unknown;
     created_at: string;
     articles: { count: number }[];
   };
 
-  const fields = Object.keys(PROFILE_FIELD_LABELS) as ProfileField[];
   const rows = (data as unknown as Row[])
     .map((r) => ({
       id: r.id,
@@ -104,7 +106,10 @@ export async function listCompanies({
       summary: r.summary,
       createdAt: r.created_at,
       articleCount: r.articles[0]?.count ?? 0,
-      missing: fields.filter((field) => !r[field]?.trim()),
+      missing: missingFields({
+        summary: r.summary,
+        publication_links: readLinks(r.publication_links),
+      }),
     }))
     .filter(
       (r) =>
@@ -115,7 +120,12 @@ export async function listCompanies({
     );
 
   const from = (page - 1) * COMPANIES_PAGE_SIZE;
-  return { total: rows.length, rows: rows.slice(from, from + COMPANIES_PAGE_SIZE) };
+  return {
+    total: rows.length,
+    rows: rows.slice(from, from + COMPANIES_PAGE_SIZE),
+    allIds: rows.map((r) => r.id),
+    withArticles: rows.filter((r) => r.articleCount > 0).map((r) => r.id),
+  };
 }
 
 export async function getMaxArticleCount() {
@@ -134,14 +144,27 @@ export async function getCompanyCards(): Promise<CompanyCardData[]> {
   const { data, error } = await supabase
     .from("companies")
     .select(`
-      name, id,
-      articles ( headline, date, status, article_tags ( tags ( name ) ) )
+      *,
+      articles ( headline, date, status, article_tags ( tags ( * ) ) )
     `)
     .order("name");
 
   if (error) throw new Error(error.message);
 
-  return data.map((c) => {
+  type Row = {
+    id: number;
+    name: string;
+    // Missing until the company profile migration has been run.
+    industry?: string | null;
+    articles: {
+      headline: string | null;
+      date: string | null;
+      status: string | null;
+      article_tags: { tags: Tag | null }[];
+    }[];
+  };
+
+  return (data as unknown as Row[]).map((c) => {
     const published = c.articles.filter((a) => a.status === "published");
 
     const latest = [...published].sort((a, b) =>
@@ -149,26 +172,26 @@ export async function getCompanyCards(): Promise<CompanyCardData[]> {
     )[0];
 
     // Count how often each tag appears, then keep the top 3.
-    const tagCounts = new Map<string, number>();
-    for (const a of published) {
-      for (const at of a.article_tags) {
-        const tag = Array.isArray(at.tags) ? at.tags[0] : at.tags;
-        const name = tag?.name;
-        if (name) tagCounts.set(name, (tagCounts.get(name) ?? 0) + 1);
-      }
+    const tagCounts = new Map<number, { tag: Tag; count: number }>();
+    for (const { tags: tag } of published.flatMap((a) => a.article_tags)) {
+      if (!tag) continue;
+      const count = (tagCounts.get(tag.id)?.count ?? 0) + 1;
+      tagCounts.set(tag.id, { tag: { id: tag.id, name: tag.name, color: tag.color }, count });
     }
-    const tags = [...tagCounts]
-      .sort((x, y) => y[1] - x[1])
+    const tags = [...tagCounts.values()]
+      .sort((x, y) => y.count - x.count)
       .slice(0, 3)
-      .map(([name]) => name);
+      .map(({ tag }) => tag);
 
     return {
       name: c.name,
       slug: String(c.id),
       articles: published.length,
       tags, //top 3
-      allTags: [...tagCounts.keys()], //filtering
+      allTags: [...tagCounts.values()].map(({ tag }) => tag.name), //filtering
       latest: latest?.headline ?? "No articles yet",
+      latestDate: latest?.date ?? null,
+      industry: c.industry ?? null,
     };
   });
 }

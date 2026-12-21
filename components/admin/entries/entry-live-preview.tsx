@@ -1,4 +1,6 @@
-import { tagColor } from "@/lib/entries/tag-colors";
+import { RelatedLinks } from "@/components/related-links";
+import { readLinks } from "@/lib/companies/links";
+import { tagStyle } from "@/lib/tags/colors";
 import type { CompanyOption, EntryInput, Tag } from "@/lib/types";
 import { isValidUrl } from "@/lib/utils";
 
@@ -39,7 +41,7 @@ export function EntryLivePreview({ entry, companyOptions, tagOptions }: Props) {
               <span className="border px-2 py-1 text-xs font-medium">{company.name}</span>
             )}
             {tags.map((t) => (
-              <span key={t.id} className={`px-2 py-1 text-xs font-medium ${tagColor(t.id)}`}>
+              <span key={t.id} style={tagStyle(t)} className="px-2 py-1 text-xs font-medium">
                 {t.name}
               </span>
             ))}
@@ -57,6 +59,7 @@ export function EntryLivePreview({ entry, companyOptions, tagOptions }: Props) {
             Reported by {site} ↗
           </a>
         )}
+        <RelatedLinks links={readLinks(entry.related_links)} />
       </article>
 
       <p className="text-sm text-muted-foreground">

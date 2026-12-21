@@ -6,12 +6,15 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { saveEntry } from "@/app/admin/entries/actions";
 import { validateEntry, type EntryErrors } from "@/lib/entries/validation";
+import type { SourceReport } from "@/lib/review/report";
+import { reviewHref } from "@/lib/review/statuses";
 import type { CompanyOption, EntryInput, EntryStatus, Tag } from "@/lib/types";
 import { DeleteEntryButton } from "./delete-entry-button";
 import { EntryCompaniesIssues } from "./entry-companies-issues";
 import { EntryDetailsForm } from "./entry-details-form";
 import { EntryLivePreview } from "./entry-live-preview";
 import { EntryPublicationPanel } from "./entry-publication-panel";
+import { EntrySourceReport } from "./entry-source-report";
 import { StatusBadge } from "./status-badge";
 
 type Props = {
@@ -21,6 +24,8 @@ type Props = {
   initialStatus: EntryStatus;
   companyOptions: CompanyOption[];
   tagOptions: Tag[];
+  /** The review queue report this new entry is based on. */
+  report?: SourceReport;
 };
 
 export function EntryEditor({
@@ -30,6 +35,7 @@ export function EntryEditor({
   initialStatus,
   companyOptions,
   tagOptions,
+  report,
 }: Props) {
   const router = useRouter();
   const [entry, setEntry] = useState(initialEntry);
@@ -50,7 +56,7 @@ export function EntryEditor({
     }
 
     setSaving(true);
-    const result = await saveEntry(entryId, entry, newStatus);
+    const result = await saveEntry(entryId, entry, newStatus, report?.id);
 
     if (!result.ok) {
       setSaving(false);
@@ -68,9 +74,11 @@ export function EntryEditor({
         : status === "published"
           ? "Entry unpublished and saved as a draft"
           : "Draft saved";
-    router.push("/admin/entries");
+    // Go back to the To Do list, so the next report is one click away.
+    router.push(report ? reviewHref({ tab: "to-do" }) : "/admin/entries");
     router.refresh();
     toast(text, {
+      description: result.reportReviewed ? "The report was moved to Reviewed." : undefined,
       action: { label: "View", onClick: () => router.push(`/admin/entries/${savedId}`) },
     });
   }
@@ -110,6 +118,7 @@ export function EntryEditor({
           />
         </fieldset>
         <aside className="flex flex-col gap-6">
+          {report && <EntrySourceReport report={report} />}
           {canEdit && <EntryPublicationPanel status={status} saving={saving} onSave={save} />}
           {canEdit && entryId !== null && (
             <DeleteEntryButton

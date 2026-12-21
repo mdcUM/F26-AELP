@@ -1,10 +1,13 @@
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
+import { deleteCompanies } from "@/app/admin/companies/actions";
 import { CompaniesFilters } from "@/components/admin/companies/companies-filters";
 import { CompaniesHeader } from "@/components/admin/companies/companies-header";
 import { companiesHref } from "@/components/admin/companies/companies-href";
 import { CompaniesPagination } from "@/components/admin/companies/companies-pagination";
 import { CompaniesTable } from "@/components/admin/companies/companies-table";
+import { SelectableTable } from "@/components/admin/selection";
+import { getAccess } from "@/lib/admin/access";
 import {
   COMPANIES_PAGE_SIZE,
   getMaxArticleCount,
@@ -56,9 +59,10 @@ async function CompaniesContent({ searchParams }: Props) {
       params.profile === "complete" || params.profile === "incomplete" ? params.profile : undefined,
   };
 
-  const [{ rows, total }, maxArticles] = await Promise.all([
+  const [{ rows, total, allIds, withArticles }, maxArticles, access] = await Promise.all([
     listCompanies({ filters, page, sorts }),
     getMaxArticleCount(),
+    getAccess(),
   ]);
   if (rows.length === 0 && total > 0) redirect(companiesHref(params, { page: undefined }));
 
@@ -69,7 +73,23 @@ async function CompaniesContent({ searchParams }: Props) {
       <CompaniesHeader total={total} />
       <CompaniesFilters maxArticles={maxArticles} />
       <div className="overflow-hidden border bg-card">
-        <CompaniesTable companies={rows} filtered={filtered} sorts={sorts} params={params} />
+        <SelectableTable
+          pageIds={rows.map((row) => row.id)}
+          allIds={allIds}
+          keptIds={withArticles}
+          keptReason="Companies with articles can't be deleted until those articles are deleted or moved to another company."
+          one="company"
+          many="companies"
+          onDelete={deleteCompanies}
+        >
+          <CompaniesTable
+            companies={rows}
+            filtered={filtered}
+            sorts={sorts}
+            params={params}
+            canDelete={!!access?.can("companies.delete")}
+          />
+        </SelectableTable>
       </div>
       <CompaniesPagination page={page} pageSize={COMPANIES_PAGE_SIZE} total={total} params={params} />
     </div>
