@@ -37,10 +37,19 @@ export const MAX_CATEGORIES = 20;
 export const MAX_OPTIONS = 100;
 export const MAX_LABEL = 100;
 
+// Compare visible text without changing the spelling or joiners in stored answers.
+function labelKey(label: string) {
+  return label.normalize("NFKC")
+    .replace(/\p{Default_Ignorable_Code_Point}/gu, "")
+    .trim()
+    .replace(/\s+/g, " ")
+    .toLowerCase();
+}
+
 function cleanLabel(value: unknown) {
   if (typeof value !== "string") return "";
   const label = value.trim();
-  return label.length <= MAX_LABEL && !/\p{Cc}/u.test(label) ? label : "";
+  return label.length <= MAX_LABEL && !/\p{Cc}/u.test(label) && labelKey(label) ? label : "";
 }
 
 function cleanOptions(value: unknown, name: string): string[] | string {
@@ -51,7 +60,7 @@ function cleanOptions(value: unknown, name: string): string[] | string {
   if (options.includes("")) {
     return `Each option for “${name}” needs a name of 1–${MAX_LABEL} characters.`;
   }
-  if (new Set(options.map((option) => option.toLowerCase())).size !== options.length) {
+  if (new Set(options.map(labelKey)).size !== options.length) {
     return `Remove duplicate options from “${name}”.`;
   }
   return options;
@@ -76,7 +85,7 @@ export function parseSubmissionOptions(value: unknown):
     const list = cleanOptions((value as Record<string, unknown>)[id], label);
     if (typeof list === "string") return { ok: false, message: list };
     options[id] = list;
-    labels.add(label.toLowerCase());
+    labels.add(labelKey(label));
   }
 
   const ids = new Set<string>();
@@ -88,7 +97,7 @@ export function parseSubmissionOptions(value: unknown):
     ids.add(id);
     const label = cleanLabel(category.label);
     if (!label) return { ok: false, message: `Give each category a name of 1–${MAX_LABEL} characters.` };
-    const normalized = label.normalize("NFKC").toLowerCase().replace(/\s+/g, " ");
+    const normalized = labelKey(label);
     if (labels.has(normalized)) {
       return { ok: false, message: `“${label}” is already used. Choose a different name.` };
     }

@@ -249,3 +249,18 @@ test("category labels cannot impersonate consent, contact details or internal me
   }
   assert.equal(db.settings.submission_form, null);
 });
+
+test("invisible labels and whitespace-only differences cannot create ambiguous dropdowns", async () => {
+  for (const label of ["\u200B", " \u200D\uFE0F ", "OK to follow\u200B up"]) {
+    assert.equal((await save({ categories: [{ ...category, label }] })).ok, false);
+  }
+  for (const options of [["\u200B"], ["Home care", "home  care"], ["Home care", "Home\u00A0care"],
+    ["Housing", "Hous\u200Bing"]]) {
+    assert.equal((await save({ industry: options })).ok, false);
+    assert.equal((await save({ categories: [{ ...category, options }] })).ok, false);
+  }
+  assert.equal(db.settings.submission_form, null);
+  const industry = ["Health care 👩\u200D⚕️", "Housing"];
+  assert.equal((await save({ industry })).ok, true);
+  assert.deepEqual(db.settings.submission_form.industry, industry);
+});
