@@ -1,24 +1,5 @@
 export const SETTING_GROUPS = [
   {
-    id: "form",
-    title: "Questionnaire",
-    description: "Questions on the public report form. A hidden question isn't asked or required.",
-    href: "/submit",
-    linkLabel: "View form",
-    note: "Company and “What did you see or experience?” are always shown, since every report needs them.",
-    options: [
-      { key: "form.industry", label: "Industry" },
-      { key: "form.state", label: "State", hint: "“Where?”" },
-      { key: "form.timeframe", label: "Timeframe", hint: "“When did this happen?”" },
-      { key: "form.reporterRole", label: "Reporter role", hint: "“You are a...”" },
-      {
-        key: "form.contact",
-        label: "Contact",
-        hint: "Email and permission to follow up. Without it, every report is anonymous.",
-      },
-    ],
-  },
-  {
     id: "articles",
     title: "Article filters",
     description: "Filters above the article list. Tags, date, and source also appear on company pages.",

@@ -14,129 +14,163 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { submitSubmission } from "@/app/submit/actions";
+import { answerErrors, type SubmissionPayload } from "@/lib/questionnaire/answers";
 import {
-  INDUSTRIES,
-  REPORTER_ROLES,
-  STATES,
-  TIMEFRAMES,
-} from "@/lib/submission-options";
-import type { HiddenKey } from "@/lib/settings/options";
-
-export type SubmissionPayload = {
-  company: string;
-  industry: string;
-  description: string;
-  state: string;
-  timeframe: string;
-  reporterRole: string;
-  email: string;
-  followUpOk: boolean;
-  website: string; //honeypot: hidden from humans
-};
-
-type Errors = Partial<Record<keyof SubmissionPayload, string>>;
+  asksContact,
+  LIMITS,
+  shownQuestions,
+  type Question,
+  type Questionnaire,
+} from "@/lib/questionnaire/config";
 
 const labelClass = "text-[11px] font-bold uppercase tracking-[0.1em]";
 const inputClass = "h-11 rounded-none border-navy/40 px-3 text-sm dark:border-white/30";
 const buttonClass =
   "border border-navy px-6 py-3.5 text-[11px] font-bold uppercase tracking-[0.14em] transition-colors disabled:opacity-60 dark:border-white/40";
 
-function FieldError({ id, message }: { id: string; message?: string }) {
-  if (!message) return null;
-  return (
-    <p id={`${id}-error`} className="text-sm text-brand dark:text-red-400">
-      {message}
-    </p>
-  );
+// Values a real choice can't have, since choices are trimmed.
+const OTHER = " other";
+const NO_ANSWER = " none";
+
+/** Short questions next to each other share a row; long answers and the email get their own. */
+function toRows(questions: Question[]): Question[][] {
+  const rows: Question[][] = [];
+  let open = false;
+  for (const q of questions) {
+    const small = q.type === "short" || q.type === "choice";
+    if (small && open) rows[rows.length - 1].push(q);
+    else rows.push([q]);
+    open = small;
+  }
+  return rows;
 }
 
-function SelectField(props: {
+function rowClass(row: Question[]) {
+  if (row[0].type === "contact" || row.length === 2 || row.length > 3) return "sm:grid-cols-2";
+  return row.length === 3 ? "sm:grid-cols-3" : "";
+}
+
+function ChoiceInput({
+  question,
+  ...input
+}: {
+  question: Question;
   id: string;
-  label: string;
-  options: readonly string[];
-  placeholder: string;
-  error?: string;
+  "aria-invalid": boolean;
+  "aria-describedby"?: string;
 }) {
-  const { id, label, options, placeholder, error } = props;
+  const { id, options, other, placeholder, required } = question;
+  const [value, setValue] = useState("");
+
   return (
-    <div className="grid min-w-0 content-start gap-2">
-      <Label htmlFor={id} className={labelClass}>
-        {label}
-      </Label>
-      <Select name={id}>
-        <SelectTrigger
-          id={id}
-          aria-invalid={Boolean(error)}
-          aria-describedby={error ? `${id}-error` : undefined}
-          className={`w-full data-[size=default]:h-11 ${inputClass}`}
-        >
-          <SelectValue placeholder={placeholder} />
+    <>
+      <Select name={id} value={value} onValueChange={setValue}>
+        <SelectTrigger {...input} className={`w-full data-[size=default]:h-11 ${inputClass}`}>
+          <SelectValue placeholder={placeholder || "Select"} />
         </SelectTrigger>
         <SelectContent
           position="popper"
           sideOffset={4}
           className="max-h-72 w-(--radix-select-trigger-width) min-w-0 rounded-none [&_*]:rounded-none"
         >
-          {options.map((o) => (
-            <SelectItem key={o} value={o}>
-              {o}
+          {!required && <SelectItem value={NO_ANSWER}>No answer</SelectItem>}
+          {options.map((option) => (
+            <SelectItem key={option} value={option}>
+              {option}
             </SelectItem>
           ))}
+          {other && <SelectItem value={OTHER}>Other</SelectItem>}
         </SelectContent>
       </Select>
-      <FieldError id={id} message={error} />
+      {value === OTHER && (
+        <Input
+          name={`${id}:other`}
+          autoFocus
+          maxLength={LIMITS.shortAnswer}
+          aria-label={`${question.label} (other)`}
+          placeholder="Please describe"
+          className={inputClass}
+        />
+      )}
+    </>
+  );
+}
+
+function QuestionField({ question, error }: { question: Question; error?: string }) {
+  const { id, type, label, help, placeholder, required } = question;
+  const describedBy = [help && `${id}-help`, error && `${id}-error`].filter(Boolean).join(" ");
+  const input = {
+    id,
+    "aria-invalid": Boolean(error),
+    "aria-describedby": describedBy || undefined,
+  };
+
+  return (
+    <div className="grid min-w-0 content-start gap-2">
+      <Label htmlFor={id} className={`block leading-normal ${labelClass}`}>
+        {label}
+        {!required && " (optional)"}
+      </Label>
+      {help && (
+        <p id={`${id}-help`} className="-mt-1 text-sm whitespace-pre-line text-muted-foreground">
+          {help}
+        </p>
+      )}
+      {type === "choice" ? (
+        <ChoiceInput question={question} {...input} />
+      ) : type === "long" ? (
+        <textarea
+          {...input}
+          name={id}
+          maxLength={LIMITS.longAnswer}
+          placeholder={placeholder}
+          className="min-h-36 w-full border border-navy/40 bg-transparent px-3 py-2.5 text-sm outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:border-white/30 dark:bg-input/30 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40"
+        />
+      ) : (
+        <Input
+          {...input}
+          name={id}
+          type={type === "contact" ? "email" : "text"}
+          maxLength={LIMITS.shortAnswer}
+          placeholder={placeholder}
+          className={inputClass}
+        />
+      )}
+      {error && (
+        <p id={`${id}-error`} className="text-sm text-brand dark:text-red-400">
+          {error}
+        </p>
+      )}
     </div>
   );
 }
 
-const DETAIL_FIELDS = [
-  { id: "state", label: "Where? (state)", options: STATES, placeholder: "Select a state" },
-  { id: "timeframe", label: "When did this happen?", options: TIMEFRAMES, placeholder: "Select" },
-  { id: "reporterRole", label: "You are a...", options: REPORTER_ROLES, placeholder: "Select" },
-] as const;
-
-type Shown = (key: HiddenKey) => boolean;
-
-function validate(p: SubmissionPayload, shown: Shown): Errors {
-  const errors: Errors = {};
-  const email = p.email.trim();
-  if (!p.company.trim()) errors.company = "Company is required.";
-  if (!p.description.trim()) {
-    errors.description = "Tell us what you saw or experienced.";
-  }
-  if (email && !/^\S+@\S+\.\S+$/.test(email)) {
-    errors.email = "Enter a valid email address.";
-  }
-  if (p.followUpOk && !email) {
-    errors.email = "Add your email so we can follow up.";
-  }
-  if (shown("form.industry") && !p.industry) errors.industry = "Select an industry.";
-  if (shown("form.state") && !p.state) errors.state = "Select a state.";
-  if (shown("form.timeframe") && !p.timeframe) errors.timeframe = "Select when this happened.";
-  if (shown("form.reporterRole") && !p.reporterRole) {
-    errors.reporterRole = "Select your role.";
-  }
-  return errors;
-}
-
-export function SubmissionForm({ hidden }: { hidden: HiddenKey[] }) {
-  const shown: Shown = (key) => !hidden.includes(key);
-  const [errors, setErrors] = useState<Errors>({});
+export function SubmissionForm({
+  form,
+  preview = false,
+}: {
+  form: Questionnaire;
+  /** Works like the real form, but nothing is sent. */
+  preview?: boolean;
+}) {
+  const { text } = form;
+  const questions = shownQuestions(form);
+  const [errors, setErrors] = useState<Record<string, string>>({});
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
   const [failure, setFailure] = useState("");
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const data = new FormData(e.currentTarget);
-    const get = (key: keyof SubmissionPayload) => String(data.get(key) ?? "");
+    const get = (name: string) => String(data.get(name) ?? "");
+    const answer = ({ id, type }: Question) => {
+      const value = get(id);
+      if (type !== "choice") return value;
+      if (value === OTHER) return get(`${id}:other`);
+      return value === NO_ANSWER ? "" : value;
+    };
     const payload: SubmissionPayload = {
-      company: get("company"),
-      industry: get("industry"),
-      description: get("description"),
-      state: get("state"),
-      timeframe: get("timeframe"),
-      reporterRole: get("reporterRole"),
-      email: get("email"),
+      answers: Object.fromEntries(questions.map((q) => [q.id, answer(q)])),
       followUpOk: data.get("followUpOk") === "on",
       website: get("website"),
     };
@@ -145,14 +179,27 @@ export function SubmissionForm({ hidden }: { hidden: HiddenKey[] }) {
       setStatus("success");
       return;
     }
-    const found = validate(payload, shown);
+    const found = answerErrors(questions, payload);
     setErrors(found);
-    if (Object.keys(found).length > 0) return;
+    if (Object.keys(found).length > 0) {
+      const first = questions.find((q) => found[q.id]);
+      if (first) document.getElementById(first.id)?.focus();
+      return;
+    }
+    if (preview) {
+      setStatus("success");
+      return;
+    }
 
     setStatus("submitting");
-    const result = await submitSubmission(payload);
-    setFailure(result.error ?? "");
-    setStatus(result.ok ? "success" : "error");
+    try {
+      const result = await submitSubmission(payload);
+      setFailure(result.error ?? "");
+      setStatus(result.ok ? "success" : "error");
+    } catch {
+      setFailure("");
+      setStatus("error");
+    }
   }
 
   if (status === "success") {
@@ -169,12 +216,10 @@ export function SubmissionForm({ hidden }: { hidden: HiddenKey[] }) {
             Report received
           </p>
           <h2 className="font-display text-3xl font-black uppercase tracking-tight text-navy dark:text-foreground">
-            Thank you
+            {text.thanksTitle}
           </h2>
-          <p className="max-w-md text-sm leading-relaxed text-muted-foreground">
-            AELP staff review every submission.
-            {shown("form.contact") &&
-              " If you left your email and opted in, we may contact you to learn more."}
+          <p className="max-w-md text-sm leading-relaxed whitespace-pre-line text-muted-foreground">
+            {[text.thanksBody, asksContact(form) && text.thanksContact].filter(Boolean).join(" ")}
           </p>
         </div>
         <div className="flex flex-wrap gap-3">
@@ -185,18 +230,18 @@ export function SubmissionForm({ hidden }: { hidden: HiddenKey[] }) {
           >
             Submit another
           </button>
-          <Link
-            href="/"
-            className={`${buttonClass} text-navy hover:bg-navy hover:text-white dark:text-white`}
-          >
-            Back to articles
-          </Link>
+          {!preview && (
+            <Link
+              href="/"
+              className={`${buttonClass} text-navy hover:bg-navy hover:text-white dark:text-white`}
+            >
+              Back to articles
+            </Link>
+          )}
         </div>
       </div>
     );
   }
-
-  const details = DETAIL_FIELDS.filter((field) => shown(`form.${field.id}`));
 
   return (
     <form
@@ -204,91 +249,28 @@ export function SubmissionForm({ hidden }: { hidden: HiddenKey[] }) {
       className="flex flex-col gap-7 self-start border border-t-[5px] border-border border-t-brand bg-card p-6 sm:p-8 dark:bg-white/5"
       noValidate
     >
-      <div
-        className={`grid gap-x-4 gap-y-7 ${shown("form.industry") ? "sm:grid-cols-2" : ""}`}
-      >
-        <div className="grid content-start gap-2">
-          <Label htmlFor="company" className={labelClass}>
-            Company
-          </Label>
-          <Input
-            id="company"
-            name="company"
-            placeholder="e.g. Invitation Homes"
-            aria-invalid={Boolean(errors.company)}
-            aria-describedby={errors.company ? "company-error" : undefined}
-            className={inputClass}
-          />
-          <FieldError id="company" message={errors.company} />
-        </div>
-        {shown("form.industry") && (
-          <SelectField
-            id="industry"
-            label="Industry"
-            options={INDUSTRIES}
-            placeholder="Select an industry"
-            error={errors.industry}
-          />
-        )}
-      </div>
-
-      <div className="grid gap-2">
-        <Label htmlFor="description" className={labelClass}>
-          What did you see or experience?
-        </Label>
-        <textarea
-          id="description"
-          name="description"
-          aria-invalid={Boolean(errors.description)}
-          aria-describedby={errors.description ? "description-error" : undefined}
-          className="min-h-36 w-full border border-navy/40 bg-transparent px-3 py-2.5 text-sm outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:border-white/30 dark:bg-input/30 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40"
-          placeholder="Plain language is great. Include dates, places, and names if you know them."
-        />
-        <FieldError id="description" message={errors.description} />
-      </div>
-
-      {details.length > 0 && (
-        <div
-          className={`grid gap-x-4 gap-y-7 ${["", "sm:grid-cols-2", "sm:grid-cols-3"][details.length - 1]}`}
-        >
-          {details.map((field) => (
-            <SelectField key={field.id} {...field} error={errors[field.id]} />
+      {toRows(questions).map((row) => (
+        <div key={row[0].id} className={`grid gap-x-4 gap-y-7 ${rowClass(row)}`}>
+          {row.map((question) => (
+            <QuestionField key={question.id} question={question} error={errors[question.id]} />
           ))}
+          {row[0].type === "contact" && (
+            <div className="flex items-start gap-3 sm:pt-6">
+              <Checkbox
+                id="followUpOk"
+                name="followUpOk"
+                className="mt-0.5 size-5 rounded-none border-navy/40 data-checked:border-brand data-checked:bg-brand data-checked:text-white dark:border-white/30 dark:data-checked:bg-brand"
+              />
+              <label htmlFor="followUpOk" className="cursor-pointer text-sm">
+                <span className="font-semibold">{text.consentLabel}</span>
+                <span className="mt-0.5 block text-xs text-muted-foreground">
+                  {text.consentNote}
+                </span>
+              </label>
+            </div>
+          )}
         </div>
-      )}
-
-      {shown("form.contact") && (
-        <div className="grid gap-x-4 gap-y-7 sm:grid-cols-2">
-          <div className="grid content-start gap-2">
-            <Label htmlFor="email" className={labelClass}>
-              Email (optional)
-            </Label>
-            <Input
-              id="email"
-              name="email"
-              type="email"
-              placeholder="you@example.com"
-              aria-invalid={Boolean(errors.email)}
-              aria-describedby={errors.email ? "email-error" : undefined}
-              className={inputClass}
-            />
-            <FieldError id="email" message={errors.email} />
-          </div>
-          <div className="flex items-start gap-3 sm:pt-6">
-            <Checkbox
-              id="followUpOk"
-              name="followUpOk"
-              className="mt-0.5 size-5 rounded-none border-navy/40 data-checked:border-brand data-checked:bg-brand data-checked:text-white dark:border-white/30 dark:data-checked:bg-brand"
-            />
-            <label htmlFor="followUpOk" className="cursor-pointer text-sm">
-              <span className="font-semibold">AELP can follow up with me</span>
-              <span className="mt-0.5 block text-xs text-muted-foreground">
-                Your email is never published or shared.
-              </span>
-            </label>
-          </div>
-        </div>
-      )}
+      ))}
 
       {/* Honeypot: hidden from humans, bots tend to fill it */}
       <input
@@ -314,11 +296,9 @@ export function SubmissionForm({ hidden }: { hidden: HiddenKey[] }) {
           disabled={status === "submitting"}
           className={`${buttonClass} bg-navy text-white hover:bg-navy/90 dark:bg-white dark:text-navy dark:hover:bg-white/90`}
         >
-          {status === "submitting" ? "Submitting..." : "Submit report"}
+          {status === "submitting" ? "Submitting..." : text.submitLabel}
         </button>
-        <p className="flex-1 basis-56 text-xs text-muted-foreground">
-          Reports are reviewed by AELP staff before any information is used.
-        </p>
+        <p className="flex-1 basis-56 text-xs text-muted-foreground">{text.footnote}</p>
       </div>
     </form>
   );

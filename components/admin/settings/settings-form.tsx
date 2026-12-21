@@ -4,9 +4,9 @@ import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowUpRight } from "lucide-react";
-import { Switch } from "radix-ui";
 import { toast } from "sonner";
 import { saveSettings } from "@/app/admin/settings/actions";
+import { ToggleSwitch } from "@/components/admin/toggle-switch";
 import { Button } from "@/components/ui/button";
 import { SETTING_GROUPS, type HiddenKey } from "@/lib/settings/options";
 
@@ -50,8 +50,11 @@ export function SettingsForm({
         <div className="flex flex-col gap-2">
           <h1 className="text-3xl font-semibold tracking-tight">Settings</h1>
           <p className="text-sm text-muted-foreground">
-            Choose what visitors see on the public site. Turning something off only hides it.
-            Nothing is deleted.
+            Choose which filters visitors see on the public site. The report form has its own{" "}
+            <Link href="/admin/questionnaire" className="text-[#B92E36] hover:underline">
+              Questionnaire
+            </Link>{" "}
+            page.
           </p>
         </div>
         {canManage && (
@@ -80,7 +83,7 @@ export function SettingsForm({
           <section
             key={group.id}
             aria-labelledby={group.id}
-            className={`border bg-card ${group.id === "form" ? "lg:row-span-2" : ""}`}
+            className="border bg-card"
           >
             <div className="flex items-start justify-between gap-4 border-b p-5">
               <div className="flex flex-col gap-1">
@@ -106,15 +109,10 @@ export function SettingsForm({
                       htmlFor={option.key}
                       className={`flex items-center justify-between gap-4 px-5 py-3.5 ${canManage ? "cursor-pointer hover:bg-muted/40" : ""}`}
                     >
-                      <span className="text-sm">
-                        <span className="font-medium">{option.label}</span>
-                        {"hint" in option && (
-                          <span className="block text-xs text-muted-foreground">{option.hint}</span>
-                        )}
-                      </span>
+                      <span className="text-sm font-medium">{option.label}</span>
                       <span className="flex shrink-0 items-center gap-3 text-xs text-muted-foreground">
                         <span aria-hidden>{shown ? "Shown" : "Hidden"}</span>
-                        <Switch.Root
+                        <ToggleSwitch
                           id={option.key}
                           checked={shown}
                           disabled={!canManage || saving}
@@ -123,21 +121,13 @@ export function SettingsForm({
                               on ? prev.filter((key) => key !== option.key) : [...prev, option.key],
                             )
                           }
-                          className="h-5 w-9 bg-muted-foreground/40 p-0.5 transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50 data-[state=checked]:bg-[#B92E36]"
-                        >
-                          <Switch.Thumb className="block size-4 bg-white transition-transform data-[state=checked]:translate-x-4" />
-                        </Switch.Root>
+                        />
                       </span>
                     </label>
                   </li>
                 );
               })}
             </ul>
-            {"note" in group && (
-              <p className="border-t bg-muted/40 px-5 py-3 text-xs text-muted-foreground">
-                {group.note}
-              </p>
-            )}
           </section>
         ))}
       </div>

@@ -50,6 +50,15 @@ export const PERMISSION_GROUPS = [
     ],
   },
   {
+    page: "questionnaire",
+    label: "Questionnaire",
+    href: "/admin/questionnaire",
+    permissions: [
+      { key: "questionnaire.view", label: "View the questionnaire" },
+      { key: "questionnaire.manage", label: "Change the public report form" },
+    ],
+  },
+  {
     page: "settings",
     label: "Settings",
     href: "/admin/settings",
@@ -67,8 +76,11 @@ export const ALL_PERMISSIONS = PERMISSION_GROUPS.flatMap((g) =>
   g.permissions.map((p) => p.key),
 ) as Permission[];
 
+/** Only owners get these unless an owner turns them on for someone. */
+const OWNER_PAGES = ["members", "questionnaire", "settings"];
+
 export const DEFAULT_PERMISSIONS = ALL_PERMISSIONS.filter(
-  (p) => !p.startsWith("members.") && !p.startsWith("settings."),
+  (p) => !OWNER_PAGES.includes(p.split(".")[0]),
 );
 
 export function viewPermission(page: Page) {

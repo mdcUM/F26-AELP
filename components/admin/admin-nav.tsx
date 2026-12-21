@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Building2, Inbox, Pencil, Settings, Tag, Users } from "lucide-react";
+import { Building2, ClipboardList, Inbox, Pencil, Settings, Tag, Users } from "lucide-react";
 
 const NAV = [
   { href: "/admin/review", label: "Review queue", icon: Inbox },
@@ -10,6 +10,7 @@ const NAV = [
   { href: "/admin/companies", label: "Companies", icon: Building2 },
   { href: "/admin/tags", label: "Tags", icon: Tag },
   { href: "/admin/members", label: "Members", icon: Users },
+  { href: "/admin/questionnaire", label: "Questionnaire", icon: ClipboardList },
   { href: "/admin/settings", label: "Settings", icon: Settings },
 ];
 
