@@ -1,4 +1,5 @@
 import { ArrowRight, Mail } from "lucide-react";
+import Image from "next/image";
 
 const AELP = "https://www.economicliberties.us";
 
@@ -62,21 +63,14 @@ export function SiteFooter() {
           href={`${AELP}/`}
           {...external}
           aria-label="American Economic Liberties Project home"
-          className="flex items-center justify-center bg-[#CB4B4B] px-6 py-16 transition-opacity hover:opacity-90"
+          className="flex items-center justify-center bg-[#ee2940] p-10 transition-opacity hover:opacity-90"
         >
-          {/* Each word is spread to the same width, like the AELP logo. */}
-          <span aria-hidden className="flex w-56 flex-col gap-4 lg:w-64">
-            {["American", "Economic", "Liberties", "Project"].map((word) => (
-              <span
-                key={word}
-                className="flex justify-between font-display text-2xl leading-none font-extrabold text-white uppercase lg:text-3xl"
-              >
-                {[...word].map((letter, i) => (
-                  <span key={i}>{letter}</span>
-                ))}
-              </span>
-            ))}
-          </span>
+         <Image
+            src="/logo.png"
+            width={230}
+            height={230}
+            alt="American Economic Liberties Project logo"
+          />
         </a>
       </div>
 

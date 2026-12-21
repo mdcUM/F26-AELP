@@ -1,27 +1,21 @@
 import Link from "next/link";
+import Image from "next/image";
 
 export function SiteLogo({ small = false }: { small?: boolean }) {
   return (
     <Link
       href="/"
       aria-label="American Economic Liberties Project home"
-      className={`flex items-center justify-center bg-brand transition-opacity hover:opacity-90 ${
-          small ? "size-14 p-2" : "size-24 p-3"
+      className={`flex items-center justify-center transition-opacity hover:opacity-90 ${
+          small ? "size-14 p-0" : "size-24 p-0"
         }`}
     >
-      <span
-        className={`text-center font-bold uppercase leading-[1.35] tracking-[0.2em] text-white ${
-          small ? "text-[6px]" : "text-[9px]"
-        }`}
-      >
-        American
-        <br />
-        Economic
-        <br />
-        Liberties
-        <br />
-        Project
-      </span>
+      <Image
+        src="/logo.png"
+        width={small ? 500 : 700}
+        height={small ? 500 : 700}
+        alt="American Economic Liberties Project logo"
+      />
     </Link>
   );
 }
