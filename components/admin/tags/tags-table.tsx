@@ -11,12 +11,14 @@ import {
 
 type Props = {
   tags: Tag[];
+  /** Every color any tag has, for the color picker. */
+  usedColors: string[];
   filtered: boolean;
   sorts: TagSort[];
   params: TagsParams;
 };
 
-export function TagsTable({ tags, filtered, sorts, params }: Props) {
+export function TagsTable({ tags, usedColors, filtered, sorts, params }: Props) {
   if (tags.length === 0) {
     return (
       <div className="flex flex-col items-center gap-2 px-6 py-16 text-center">
@@ -56,7 +58,7 @@ export function TagsTable({ tags, filtered, sorts, params }: Props) {
         </thead>
         <tbody>
           {tags.map((tag) => (
-            <TagRow key={`${tag.id}-${tag.name}`} tag={tag} />
+            <TagRow key={`${tag.id}-${tag.name}-${tag.color}`} tag={tag} usedColors={usedColors} />
           ))}
         </tbody>
       </table>

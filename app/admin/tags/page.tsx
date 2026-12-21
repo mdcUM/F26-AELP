@@ -49,17 +49,17 @@ async function TagsContent({ searchParams }: Props) {
     before: isoDate(params.before),
   };
 
-  const { rows, total, maxEntries } = await listTagRows({ filters, page, sorts });
+  const { rows, total, maxEntries, colors } = await listTagRows({ filters, page, sorts });
   if (rows.length === 0 && total > 0) redirect(tagsHref(params, { page: undefined }));
 
   const filtered = Object.values(filters).some((value) => value !== undefined && value !== "");
 
   return (
     <div className="flex flex-col gap-6">
-      <TagsHeader total={total} />
+      <TagsHeader total={total} usedColors={colors} />
       <TagsFilters maxEntries={maxEntries} />
       <div className="overflow-hidden border bg-card">
-        <TagsTable tags={rows} filtered={filtered} sorts={sorts} params={params} />
+        <TagsTable usedColors={colors} tags={rows} filtered={filtered} sorts={sorts} params={params} />
       </div>
       <TagsPagination page={page} pageSize={TAGS_PAGE_SIZE} total={total} params={params} />
     </div>

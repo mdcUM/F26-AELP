@@ -1,68 +1,84 @@
 import { Suspense } from "react";
-import { ReviewTabs } from "@/components/admin/review/review-tabs";
-import { ReviewList } from "@/components/admin/review/review-list";
 import { ReviewDetails } from "@/components/admin/review/review-details";
+import { ReviewList } from "@/components/admin/review/review-list";
+import { ReviewTabs } from "@/components/admin/review/review-tabs";
+import { parsePage, parseReviewTab, type ReviewStatus } from "@/lib/review/statuses";
 import { createClient } from "@/lib/supabase/server";
 
-type Props = { searchParams: Promise<{ status?: string ; id?: string; page?: string}> };
+type Props = { searchParams: Promise<{ status?: string; id?: string; page?: string }> };
 
 export default function ReviewPage({ searchParams }: Props) {
   return (
-    <div className="flex flex-col gap-6">
-      <div className="-mx-8 -mt-8 bg-[#141A2E] px-6 pt-5">
-        <h1 className="text-2xl font-extrabold uppercase tracking-wide text-white">
-          Review queue
-        </h1>
-        <Suspense fallback={<ReviewTabs current="" />}>
-          <TabsWithStatus searchParams={searchParams} />
+    <div className="flex flex-col gap-6 [&_*]:rounded-none">
+      <div className="-mx-8 -mt-8 bg-[#141A2E] px-8 pt-5">
+        <h1 className="text-2xl font-extrabold tracking-wide text-white uppercase">Review queue</h1>
+        <Suspense fallback={<ReviewTabs />}>
+          <TabsWithCounts searchParams={searchParams} />
         </Suspense>
       </div>
 
-      <div className="grid gap-6 grid-cols-[380px_1fr]">
-        <Suspense fallback={<p>Loading…</p>}>
-          <ListWithStatus searchParams={searchParams} />
-        </Suspense>
-        <Suspense fallback={<p>Loading…</p>}>
-          <DetailWithId searchParams={searchParams} />
-        </Suspense>
-      </div>
+      <Suspense fallback={<p className="text-sm text-muted-foreground">Loading reports...</p>}>
+        <Queue searchParams={searchParams} />
+      </Suspense>
     </div>
   );
 }
 
-async function TabsWithStatus({ searchParams }: Props) {
-  const { status = "new" } = await searchParams;
+async function TabsWithCounts({ searchParams }: Props) {
+  const { status } = await searchParams;
   const supabase = await createClient();
 
   // Counts rows with a given status, without downloading them.
-  const countFor = async (s: string) => {
-    const { count } = await supabase
+  const countFor = async (value: ReviewStatus) => {
+    const { count, error } = await supabase
       .from("submissions")
-      .select("*", { count: "exact", head: true })
-      .eq("status", s);
-    return count ?? 0;
+      .select("id", { count: "exact", head: true })
+      .eq("status", value);
+    return error ? undefined : (count ?? 0);
   };
 
-  const [newCount, followUpCount] = await Promise.all([
+  const [newCount, todoCount, followUpCount] = await Promise.all([
     countFor("new"),
+    countFor("to-do"),
     countFor("follow-up"),
   ]);
 
   return (
     <ReviewTabs
-      current={status}
-      counts={{ "new": newCount, "follow-up": followUpCount }}
+      current={parseReviewTab(status)}
+      counts={{ new: newCount, "to-do": todoCount, "follow-up": followUpCount }}
     />
   );
-
 }
 
-async function ListWithStatus({ searchParams }: Props) {
-  const { status = "new", id, page = "1" } = await searchParams;
-  return <ReviewList status={status} selectedId={id} page={Number(page)} />;
-}
+// The list fills the page until a report is opened, then the two sit side by side.
+async function Queue({ searchParams }: Props) {
+  const params = await searchParams;
+  const tab = parseReviewTab(params.status);
+  const page = parsePage(params.page);
+  const id = Number(params.id);
+  const openId = Number.isSafeInteger(id) && id > 0 ? id : undefined;
 
-async function DetailWithId({ searchParams }: Props) {
-  const { status = "new", id } = await searchParams;
-  return <ReviewDetails id={id} tab={status} />;
+  return (
+    <div
+      className={
+        openId === undefined
+          ? ""
+          : "grid items-start gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]"
+      }
+    >
+      {/* On small screens the open report takes over from the list. */}
+      <div className={openId === undefined ? "" : "hidden lg:block"}>
+        <ReviewList tab={tab} page={page} openId={openId} />
+      </div>
+      {openId !== undefined && (
+        <Suspense
+          key={openId}
+          fallback={<p className="text-sm text-muted-foreground">Loading report...</p>}
+        >
+          <ReviewDetails id={openId} tab={tab} page={page} />
+        </Suspense>
+      )}
+    </div>
+  );
 }

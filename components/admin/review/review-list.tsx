@@ -1,96 +1,103 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
+import { ReviewInbox } from "@/components/admin/review/review-inbox";
+import { getAccess } from "@/lib/admin/access";
+import {
+  isMissingStatus,
+  reviewHref,
+  TODO_SETUP_MESSAGE,
+  type ReviewTab,
+} from "@/lib/review/statuses";
 import { createClient } from "@/lib/supabase/server";
 
-export async function ReviewList({ status, selectedId, page = 1}: { status: string ; selectedId?: string; page: number}) {
-  const supabase = await createClient();
-  const PAGE_SIZE = 10;
-  const from = (page - 1) * PAGE_SIZE;
-  const to = from + PAGE_SIZE - 1;
+const PAGE_SIZE = 10;
 
-  if (page < 1) {
-    redirect(`/admin/review?status=${status}`);
-  }
+const EMPTY: Record<ReviewTab, { title: string; body: string }> = {
+  new: { title: "All caught up", body: "New reports from the public form show up here." },
+  "to-do": {
+    title: "Nothing to do",
+    body: "Move a report here when it needs an entry, then create the entry from it.",
+  },
+  "follow-up": {
+    title: "No one to follow up with",
+    body: "Move a report here when you need to contact the person who sent it.",
+  },
+  reviewed: { title: "Nothing reviewed yet", body: "Reports you're finished with go here." },
+  spam: { title: "No spam", body: "Move junk reports here, then delete them all at once." },
+  all: { title: "No reports yet", body: "Reports from the public form show up here." },
+};
 
-  let query = supabase
-  .from("submissions")
-  .select("*", { count: "exact" });
-
-  if (status !== "all") {
-    query = query.eq("status", status);
-  }
-  const { data: submissions, error, count } = await query
-  .order("created_at", { ascending: false })
-  .range(from, to);
-
-  const totalPages = Math.ceil((count ?? 0) / PAGE_SIZE);
-
-  if (error && error.code === "PGRST103") {
-    redirect(`/admin/review?status=${status}`);
-  }
-
-  if (error) return <p>Error: {error.message}</p>;
-  if (submissions.length === 0) return (
-    <div className="border px-6 py-3 text-left">
-      <p className="text-[11px] font-medium uppercase tracking-[0.12em] text-muted-foreground">
-        {status === "new" ? "All caught up" : "Nothing here yet"}
-      </p>
+function Message({ title, body }: { title: string; body: string }) {
+  return (
+    <div className="flex flex-col items-center gap-2 border bg-card px-6 py-20 text-center">
+      <p className="font-medium">{title}</p>
+      <p className="max-w-md text-sm text-muted-foreground">{body}</p>
     </div>
   );
+}
+
+export async function ReviewList({
+  tab,
+  page,
+  openId,
+}: {
+  tab: ReviewTab;
+  page: number;
+  openId?: number;
+}) {
+  const supabase = await createClient();
+  const from = (page - 1) * PAGE_SIZE;
+
+  let pageQuery = supabase
+    .from("submissions")
+    .select("id, title, content, status, industry, state, created_at");
+  let idsQuery = supabase.from("submissions").select("id");
+  if (tab !== "all") {
+    pageQuery = pageQuery.eq("status", tab);
+    idsQuery = idsQuery.eq("status", tab);
+  }
+
+  const [{ data, error }, { data: ids, error: idsError }, access] = await Promise.all([
+    pageQuery
+      .order("created_at", { ascending: false })
+      .order("id", { ascending: false })
+      .range(from, from + PAGE_SIZE - 1),
+    idsQuery.order("id", { ascending: false }),
+    getAccess(),
+  ]);
+
+  const failed = error ?? idsError;
+  if (isMissingStatus(failed)) return <Message title="Almost ready" body={TODO_SETUP_MESSAGE} />;
+  if (failed || !data || !ids) {
+    return <Message title="Couldn't load reports" body={failed?.message ?? "Try again."} />;
+  }
+  // Moving or deleting the last reports on a page leaves it empty.
+  if (data.length === 0 && page > 1) redirect(reviewHref({ tab }));
+  if (data.length === 0) return <Message {...EMPTY[tab]} />;
 
   return (
-    <div>
-    <ul className="border">
-      {submissions.map((s) => {
-        const selected = String(s.id) === selectedId;
-        return (
-          <li key={s.id} className="border-b last:border-b-0">
-            <Link
-              href={`/admin/review?status=${status}&page=${page}&id=${s.id}`}
-              scroll={false}
-              className={`block border-l-[3px] p-3 ${selected ? "border-[#c41f2c] bg-muted" : "border-transparent"}`}
-            >
-              <div className="flex items-center gap-2">
-                <span
-                  className="flex-1 text-[11px] font-medium uppercase tracking-[0.12em] text-muted-foreground"
-                >
-                  {new Date(s.created_at).toLocaleDateString("en-US", {
-                    month: "short",
-                    day: "numeric",
-                    year: "numeric",
-                    timeZone: "America/New_York",
-                  })}
-                </span>
-                <span className="rounded-[1px] bg-[#141A2E] px-1.5 text-[10px] font-medium uppercase tracking-wider text-white">
-                  {s.status}
-                </span>
-              </div>
-              <p className="mt-1 text-sm font-medium">{s.title}</p>
-              <p
-                className="mt-0.5 truncate text-xs text-muted-foreground"
-              >
-                {s.content}
-              </p>
-            </Link>
-          </li>
-        );
-      })}
-    </ul>
-    {totalPages > 1 && (
-      <div className="flex items-center justify-between border-t p-3 text-sm">
-        {page > 1 ? (
-          <Link href={`/admin/review?status=${status}&page=${page - 1}`} scroll={false}>
-            ← Previous
-          </Link>
-        ) : <span />}
-        <span className="text-muted-foreground">Page {page} of {totalPages}</span>
-        {page < totalPages ? (
-          <Link href={`/admin/review?status=${status}&page=${page + 1}`} scroll={false}>
-            Next →
-          </Link>
-        ) : <span />}
-      </div>
-    )}
-    </div>
+    <ReviewInbox
+      // Ticked reports stay ticked from page to page, and clear when the tab changes.
+      key={tab}
+      tab={tab}
+      page={page}
+      totalPages={Math.ceil(ids.length / PAGE_SIZE)}
+      allIds={ids.map((row) => row.id)}
+      openId={openId}
+      canManage={!!access?.can("review.manage")}
+      canCreateEntry={!!access?.can("entries.create")}
+      rows={data.map((row) => ({
+        id: row.id,
+        title: row.title?.trim() || "(no company)",
+        content: row.content?.trim() || "No description",
+        status: row.status,
+        details: [row.industry, row.state].filter(Boolean).join(" · "),
+        submitted: new Date(row.created_at).toLocaleDateString("en-US", {
+          month: "short",
+          day: "numeric",
+          year: "numeric",
+          timeZone: "America/New_York",
+        }),
+      }))}
+    />
   );
 }

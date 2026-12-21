@@ -1,3 +1,4 @@
+import { hasLinkErrors } from "@/lib/companies/links";
 import type { EntryInput, EntryStatus } from "@/lib/types";
 import { isValidUrl } from "@/lib/utils";
 
@@ -17,6 +18,8 @@ export function validateEntry(input: EntryInput, status: EntryStatus) {
   } else if (publishing && !sourceLink) {
     errors.source_link = "Add a link to the article.";
   }
+
+  if (hasLinkErrors(input.related_links)) errors.related_links = "Check these links.";
 
   if (publishing) {
     if (!input.date) errors.date = "Add the date.";

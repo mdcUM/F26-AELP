@@ -1,4 +1,5 @@
 import { createAdminClient } from "@/lib/supabase/admin";
+import { tagColor } from "@/lib/tags/colors";
 
 export const TAGS_PAGE_SIZE = 20;
 
@@ -32,6 +33,7 @@ export type TagRow = {
   id: number;
   name: string;
   slug: string;
+  color: string;
   createdAt: string;
   entryCount: number;
 };
@@ -59,16 +61,18 @@ export async function listTagRows({
   filters: TagFilters;
   page: number;
   sorts: TagSort[];
-}): Promise<{ rows: TagRow[]; total: number; maxEntries: number }> {
+}): Promise<{ rows: TagRow[]; total: number; maxEntries: number; colors: string[] }> {
   const { data, error } = await createAdminClient()
     .from("tags")
-    .select("id, name, name_slug, created_at, article_tags(count)");
+    .select("*, article_tags(count)");
   if (error) throw error;
 
   type Row = {
     id: number;
     name: string;
     name_slug: string;
+    // Missing until the tag colors migration has been run.
+    color?: string | null;
     created_at: string;
     article_tags: { count: number }[];
   };
@@ -77,6 +81,7 @@ export async function listTagRows({
     id: r.id,
     name: r.name,
     slug: r.name_slug,
+    color: tagColor(r),
     createdAt: r.created_at,
     entryCount: r.article_tags[0]?.count ?? 0,
   }));
@@ -107,5 +112,6 @@ export async function listTagRows({
     total: rows.length,
     rows: rows.slice(from, from + TAGS_PAGE_SIZE),
     maxEntries: Math.max(0, ...all.map((t) => t.entryCount)),
+    colors: [...new Set(all.map((t) => t.color))],
   };
 }

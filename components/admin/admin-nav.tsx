@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Building2, Inbox, Pencil, Tag, Users } from "lucide-react";
+import { Building2, Inbox, Pencil, Settings, Tag, Users } from "lucide-react";
 
 const NAV = [
   { href: "/admin/review", label: "Review queue", icon: Inbox },
@@ -10,6 +10,7 @@ const NAV = [
   { href: "/admin/companies", label: "Companies", icon: Building2 },
   { href: "/admin/tags", label: "Tags", icon: Tag },
   { href: "/admin/members", label: "Members", icon: Users },
+  { href: "/admin/settings", label: "Settings", icon: Settings },
 ];
 
 /** `allowed` limits the list to pages this person can open; leave it out to show every page. */

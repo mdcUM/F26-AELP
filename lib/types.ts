@@ -1,3 +1,5 @@
+import type { LinkDraft } from "@/lib/companies/links";
+
 type HttpUrl = `http://${string}` | `https://${string}`;
 
 export type Article = {
@@ -23,6 +25,8 @@ export type EntryStatus = "draft" | "published" | "archived";
 export type Tag = {
   id: number;
   name: string;
+  /** Hex code; empty for tags made before colors could be picked. */
+  color?: string | null;
 };
 
 export type CompanyOption = {
@@ -38,6 +42,8 @@ export type EntryInput = {
   company_id: number | null;
   is_pinned: boolean;
   tag_ids: number[];
+  /** Other articles and documents to cite besides source_link. */
+  related_links: LinkDraft[];
 };
 
 export const EMPTY_ENTRY: EntryInput = {
@@ -48,6 +54,7 @@ export const EMPTY_ENTRY: EntryInput = {
   company_id: null,
   is_pinned: false,
   tag_ids: [],
+  related_links: [],
 };
 
 export type EntryRecord = EntryInput & {
