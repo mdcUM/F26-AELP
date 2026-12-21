@@ -84,7 +84,7 @@ async function HomeTabs({ searchParams }: Props) {
       </TabsList>
 
       <TabsContent value="articles">
-        <ArticleList articles={articles} hidden={hidden} />
+        <ArticleList articles={articles} hidden={hidden} hybridSearch />
       </TabsContent>
 
       <TabsContent value="companies">

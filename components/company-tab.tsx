@@ -15,8 +15,10 @@ import {
 import { countOptions, dateMatcher, dateOptions } from "@/lib/public-filters";
 import { TagFilter } from "@/components/tag-filter";
 import type { HiddenKey } from "@/lib/settings/options";
+import { useHybridSearch } from "@/lib/use-hybrid-search";
 
 const SORTS = [
+  { value: "best", label: "Sort: Best match" },
   { value: "articles", label: "Sort: Most articles" },
   { value: "name", label: "Sort: A to Z" },
 ];
@@ -31,10 +33,20 @@ export function CompanyTab({
 }) {
   const shown = (key: HiddenKey) => !hidden.includes(key);
   const [query, setQuery] = useState("");
-  const [sort, setSort] = useState("articles");
+  const [sort, setSort] = useState("best");
   const [tags, setTags] = useState<string[]>([]);
   const [industry, setIndustry] = useState(ALL);
   const [date, setDate] = useState(ALL);
+  const search = useHybridSearch(query);
+  const companyMatches = useMemo(
+    () =>
+      new Map(
+        search.results
+          .filter((result) => result.result_type === "company")
+          .map((result) => [result.record_id, result]),
+      ),
+    [search.results],
+  );
 
   const options = useMemo(
     () => ({
@@ -63,16 +75,21 @@ export function CompanyTab({
 
   const inDateRange = date === ALL ? null : dateMatcher(date);
 
-  // TODO: replace with a better search (e.g. Elasticsearch) later
   const visible = companies
-    .filter((c) => c.name.toLowerCase().includes(query.toLowerCase()))
+    .filter((c) => !query.trim() || companyMatches.has(Number(c.slug)))
     .filter((c) => industry === ALL || c.industry === industry)
     .filter((c) => !inDateRange || inDateRange(c.latestDate))
     // A company has to have every selected tag, though not all on the same article.
     .filter((c) => tags.every((t) => c.allTags.includes(t)))
-    .sort((a, b) =>
-      sort === "articles" ? b.articles - a.articles : a.name.localeCompare(b.name),
-    );
+    .sort((a, b) => {
+      if (sort === "best" && companyMatches.size > 0) {
+        return (
+          (companyMatches.get(Number(b.slug))?.score ?? 0) -
+          (companyMatches.get(Number(a.slug))?.score ?? 0)
+        );
+      }
+      return sort === "name" ? a.name.localeCompare(b.name) : b.articles - a.articles;
+    });
 
   return (
     <div className="flex flex-col gap-4">
@@ -82,6 +99,7 @@ export function CompanyTab({
         <Input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
+          aria-label="Search companies"
           placeholder="Search companies"
           className="h-11 rounded-none border-navy pl-10 text-sm dark:border-white/30"
         />
@@ -126,12 +144,19 @@ export function CompanyTab({
       {/* count, chosen filters */}
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-muted-foreground">
         <span>
-          Showing {visible.length} {visible.length === 1 ? "company" : "companies"}
+          {search.loading
+            ? "Searching companies…"
+            : `Showing ${visible.length} ${visible.length === 1 ? "company" : "companies"}`}
         </span>
         <ActiveFilters filters={active} onClearAll={clearFilters} />
       </div>
+      {search.error && (
+        <p role="alert" className="text-sm text-destructive">
+          Search failed: {search.error}
+        </p>
+      )}
 
-      {visible.length === 0 && (
+      {visible.length === 0 && !search.loading && (
         <p className="border-y border-border py-12 text-center text-sm text-muted-foreground">
           No companies match these filters.{" "}
           <button
@@ -151,6 +176,9 @@ export function CompanyTab({
           <CompanyCard
             key={c.slug}
             c={c}
+            searchMatch={
+              query.trim() ? companyMatches.get(Number(c.slug)) : undefined
+            }
             onTagClick={
               shown("companies.tags")
                 ? (t) => {
