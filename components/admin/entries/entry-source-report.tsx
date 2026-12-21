@@ -23,6 +23,16 @@ export function EntrySourceReport({ report }: { report: SourceReport }) {
         {report.content || "No description"}
       </p>
       {report.details && <p className="text-xs text-muted-foreground">{report.details}</p>}
+      {report.categoryAnswers.length > 0 && (
+        <dl className="grid gap-2 text-xs [overflow-wrap:anywhere]">
+          {report.categoryAnswers.map(({ id, label, value }) => (
+            <div key={id}>
+              <dt className="font-medium">{label}</dt>
+              <dd className="text-muted-foreground">{value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
       <p className="border-t pt-3 text-xs text-muted-foreground">
         This is the reporter&apos;s account. Check it and rewrite the summary before publishing.
       </p>

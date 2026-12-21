@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Building2, Inbox, Pencil, Settings, Tag, Users } from "lucide-react";
+import { Building2, ClipboardList, Inbox, Pencil, Settings, Tag, Users } from "lucide-react";
 
 const NAV = [
   { href: "/admin/review", label: "Review queue", icon: Inbox },
@@ -10,6 +10,7 @@ const NAV = [
   { href: "/admin/companies", label: "Companies", icon: Building2 },
   { href: "/admin/tags", label: "Tags", icon: Tag },
   { href: "/admin/members", label: "Members", icon: Users },
+  { href: "/admin/settings/submission-form", label: "Submission form", icon: ClipboardList },
   { href: "/admin/settings", label: "Settings", icon: Settings },
 ];
 
@@ -17,9 +18,9 @@ const NAV = [
 export function NavLinks({ pathname, allowed }: { pathname: string; allowed?: string[] }) {
   return (
     <nav className="flex flex-col py-2">
-      {NAV.filter(({ href }) => !allowed || allowed.includes(href)).map(
+      {NAV.filter(({ href }) => !allowed || allowed.some((root) => href === root || href.startsWith(`${root}/`))).map(
         ({ href, label, icon: Icon }) => {
-          const active = pathname.startsWith(href);
+          const active = pathname === href || (href !== "/admin/settings" && pathname.startsWith(`${href}/`));
           return (
             <Link
               key={href}

@@ -12,15 +12,18 @@ import { SETTING_GROUPS, type HiddenKey } from "@/lib/settings/options";
 
 export function SettingsForm({
   initialHidden,
+  initialVersion,
   notice,
   canManage,
 }: {
   initialHidden: HiddenKey[];
+  initialVersion: string | null;
   /** Why the settings can't be changed right now. */
   notice: string | null;
   canManage: boolean;
 }) {
   const router = useRouter();
+  const [version, setVersion] = useState(initialVersion);
   const [saved, setSaved] = useState(initialHidden);
   const [hidden, setHidden] = useState(initialHidden);
   const [saving, setSaving] = useState(false);
@@ -29,11 +32,12 @@ export function SettingsForm({
   async function handleSave() {
     setSaving(true);
     try {
-      const result = await saveSettings(hidden);
+      const result = await saveSettings(hidden, version);
       if (!result.ok) {
         toast.error(result.message);
         return;
       }
+      setVersion(result.updatedAt);
       setSaved(hidden);
       toast.success("Settings saved. The public site is updated.");
       router.refresh();
