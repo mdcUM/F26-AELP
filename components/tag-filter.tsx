@@ -42,7 +42,7 @@ export function TagFilter({
               onChange(on ? [...selected, t.name] : selected.filter((n) => n !== t.name))
             }
             onSelect={(e) => e.preventDefault()}
-            className="text-xs"
+            className="text-sm"
           >
             {t.name}
           </DropdownMenuCheckboxItem>

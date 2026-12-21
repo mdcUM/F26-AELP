@@ -124,7 +124,7 @@ export function CompanyTab({
       </div>
 
       {/* count, chosen filters */}
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-muted-foreground">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-muted-foreground">
         <span>
           Showing {visible.length} {visible.length === 1 ? "company" : "companies"}
         </span>

@@ -51,7 +51,7 @@ export function ChoiceMenu({
       <DropdownMenuContent align="start" sideOffset={4} className={filterMenuClass}>
         <DropdownMenuRadioGroup value={value} onValueChange={onValueChange}>
           {options.map((option) => (
-            <DropdownMenuRadioItem key={option.value} value={option.value} className="text-xs">
+            <DropdownMenuRadioItem key={option.value} value={option.value} className="text-sm">
               {option.label}
               {option.count !== undefined && ` (${option.count})`}
             </DropdownMenuRadioItem>
@@ -95,7 +95,7 @@ export function ActiveFilters({
           type="button"
           onClick={clear}
           aria-label={`Remove filter: ${label}`}
-          className="inline-flex items-center gap-1.5 bg-gray-100 px-2 py-0.5 text-[9px] font-medium text-gray-800 hover:bg-gray-300 dark:bg-white/15 dark:text-white"
+          className="inline-flex items-center gap-1.5 bg-gray-100 px-2.5 py-1 text-[13px] font-medium text-gray-800 hover:bg-gray-300 dark:bg-white/15 dark:text-white"
         >
           {label} ×
         </button>
@@ -104,7 +104,7 @@ export function ActiveFilters({
         <button
           type="button"
           onClick={onClearAll}
-          className="text-[10px] font-semibold text-brand hover:underline"
+          className="text-[13px] font-semibold text-brand hover:underline"
         >
           Clear all
         </button>
