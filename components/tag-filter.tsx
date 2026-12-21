@@ -22,7 +22,7 @@ export function TagFilter({
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className={`${filterTriggerClass} w-full sm:w-[130px]`}>
+      <DropdownMenuTrigger className={`${filterTriggerClass} sm:w-[185px]`}>
         {label}
         <ChevronDown className="size-4 shrink-0 opacity-50" />
       </DropdownMenuTrigger>
