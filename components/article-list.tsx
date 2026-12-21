@@ -241,7 +241,7 @@ export function ArticleList({
       </div>
 
       {/* count, chosen filters */}
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-muted-foreground">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-muted-foreground">
         <span>
           {filtered.length
             ? `Showing ${start + 1}–${start + slice.length} of ${filtered.length} articles`
@@ -273,10 +273,10 @@ export function ArticleList({
               key={a.id}
               className="grid grid-cols-[66px_minmax(0,1fr)] gap-x-5 border-b border-border py-3.5"
             >
-              <div className="pt-0.5 text-[10px] leading-tight text-muted-foreground">
+              <div className="pt-0.5 text-[13px] leading-tight text-muted-foreground">
                 {a.date ? (
                   <>
-                    <b className="block text-[11px] font-bold text-foreground">
+                    <b className="block text-sm font-bold text-foreground">
                       {MONTHS[+m - 1]} {+d}
                     </b>
                     {y}
@@ -327,7 +327,7 @@ export function ArticleList({
                     {a.headline}
                   </a>
                 </h2>
-                <p className="max-w-[870px] text-xs leading-relaxed text-muted-foreground [overflow-wrap:anywhere]">
+                <p className="max-w-[870px] text-base leading-relaxed text-muted-foreground [overflow-wrap:anywhere]">
                   {a.summary}
                 </p>
                 {a.source_link && (
