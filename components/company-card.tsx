@@ -1,13 +1,16 @@
 import Link from "next/link";
 import type { CompanyCardData } from "@/lib/mock-data";
 import { tagStyle } from "@/lib/tags/colors";
+import type { HybridSearchResult } from "@/lib/use-hybrid-search";
 
 export function CompanyCard({
   c,
   onTagClick,
+  searchMatch,
 }: {
   c: CompanyCardData;
   onTagClick?: (tag: string) => void;
+  searchMatch?: Pick<HybridSearchResult, "title" | "snippet">;
 }) {
   return (
     <div className="group relative flex min-h-[250px] flex-col border border-border bg-card p-5 transition-colors focus-within:border-navy hover:border-navy dark:bg-white/5 dark:focus-within:border-white/50 dark:hover:border-white/50">
@@ -15,7 +18,7 @@ export function CompanyCard({
         <h3 className="text-2xl font-black uppercase tracking-tight text-navy dark:text-white">
           {/* The link covers the whole card; the tags sit above it. */}
           <Link href={`/companies/${c.slug}`} className="outline-none after:absolute after:inset-0">
-            {c.name}
+            {searchMatch?.title ?? c.name}
           </Link>
         </h3>
       </div>
@@ -35,7 +38,7 @@ export function CompanyCard({
       </div>
 
       <p className="mt-4 border-t border-border pt-4 text-base leading-snug text-foreground">
-        Latest: {c.latest}
+        {searchMatch ? searchMatch.snippet : `Latest: ${c.latest}`}
       </p>
 
       <span
