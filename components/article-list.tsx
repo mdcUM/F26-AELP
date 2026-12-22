@@ -17,6 +17,7 @@ import { countOptions, dateMatcher, dateOptions, sourceOf } from "@/lib/public-f
 import type { PublicArticle } from "@/lib/articles/queries";
 import { tagStyle } from "@/lib/tags/colors";
 import type { HiddenKey } from "@/lib/settings/options";
+import { useHybridSearch } from "@/lib/use-hybrid-search";
 import Link from "next/link";
 
 const MONTHS = [
@@ -35,7 +36,12 @@ const MONTHS = [
 ];
 
 const PAGE_SIZE = 10;
-const SORTS = [
+const ARTICLE_SORTS = [
+  { value: "best", label: "Sort: Best match" },
+  { value: "new", label: "Sort: Newest first" },
+  { value: "old", label: "Sort: Oldest first" },
+];
+const COMPANY_ARTICLE_SORTS = [
   { value: "new", label: "Sort: Newest first" },
   { value: "old", label: "Sort: Oldest first" },
 ];
@@ -60,13 +66,24 @@ export function ArticleList({
   companyName?: string;
 }) {
   const shown = (key: HiddenKey) => !hidden.includes(key);
+  const hybridSearch = companyName === undefined;
   const [company, setCompany] = useState(ALL);
   const [date, setDate] = useState(ALL);
   const [industry, setIndustry] = useState(ALL);
   const [query, setQuery] = useState("");
-  const [sort, setSort] = useState("new");
+  const [sort, setSort] = useState(hybridSearch ? "best" : "new");
   const [page, setPage] = useState(1);
   const [tags, setTags] = useState<string[]>([]);
+  const search = useHybridSearch(query, hybridSearch);
+  const articleMatches = useMemo(
+    () =>
+      new Map(
+        search.results
+          .filter((result) => result.result_type === "article")
+          .map((result) => [result.record_id, result]),
+      ),
+    [search.results],
+  );
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -80,19 +97,41 @@ export function ArticleList({
       .filter(
         (a) =>
           !q ||
-          [a.headline, a.company?.name, a.summary, ...a.tags.map((t) => t.name)]
-            .join(" ")
-            .toLowerCase()
-            .includes(q),
+          (hybridSearch
+            ? articleMatches.has(a.id)
+            : [a.headline, a.company?.name, a.summary, ...a.tags.map((t) => t.name)]
+                .join(" ")
+                .toLowerCase()
+                .includes(q)),
       )
       .sort(
-        (a, b) =>
-          (companyName && sort === "new" ? Number(b.isPinned) - Number(a.isPinned) : 0) ||
-          (sort === "new"
-            ? (b.date ?? "").localeCompare(a.date ?? "")
-            : (a.date ?? "").localeCompare(b.date ?? "")),
+        (a, b) => {
+          if (sort === "best" && articleMatches.size > 0) {
+            return (
+              (articleMatches.get(b.id)?.score ?? 0) -
+              (articleMatches.get(a.id)?.score ?? 0)
+            );
+          }
+          return (
+            (companyName && sort === "new" ? Number(b.isPinned) - Number(a.isPinned) : 0) ||
+            (sort === "old"
+              ? (a.date ?? "").localeCompare(b.date ?? "")
+              : (b.date ?? "").localeCompare(a.date ?? ""))
+          );
+        },
       );
-  }, [articles, company, companyName, date, industry, query, sort, tags]);
+  }, [
+    articles,
+    articleMatches,
+    company,
+    companyName,
+    date,
+    hybridSearch,
+    industry,
+    query,
+    sort,
+    tags,
+  ]);
 
   const options = useMemo(
     () => ({
@@ -217,7 +256,7 @@ export function ArticleList({
         )}
         <ChoiceMenu
           label="Sort articles"
-          options={SORTS}
+          options={hybridSearch ? ARTICLE_SORTS : COMPANY_ARTICLE_SORTS}
           value={sort}
           onValueChange={change(setSort)}
           className="col-start-2 sm:ml-auto sm:w-[165px]"
@@ -227,16 +266,23 @@ export function ArticleList({
       {/* count, chosen filters */}
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-muted-foreground">
         <span>
-          {filtered.length
+          {search.loading
+            ? "Searching articles…"
+            : filtered.length
             ? `Showing ${start + 1}–${start + slice.length} of ${filtered.length} articles`
             : "Showing 0 articles"}
         </span>
         <ActiveFilters filters={active} onClearAll={clearFilters} />
       </div>
+      {search.error && (
+        <p role="alert" className="text-sm text-destructive">
+          Search failed: {search.error}
+        </p>
+      )}
 
       {/* list */}
       <ol className="border-t border-border">
-        {slice.length === 0 && (
+        {slice.length === 0 && !search.loading && (
           <li className="border-b border-border py-12 text-center text-sm text-muted-foreground">
             No articles match these filters.{" "}
             <button
@@ -252,6 +298,9 @@ export function ArticleList({
         )}
         {slice.map((a) => {
           const [y, m, d] = (a.date ?? "").split("-");
+          const match = articleMatches.get(a.id);
+          const headline = hybridSearch && match ? match.title : a.headline;
+          const summary = hybridSearch && match ? match.snippet : a.summary;
           return (
             <li
               key={a.id}
@@ -308,11 +357,11 @@ export function ArticleList({
                     rel="noopener noreferrer"
                     className="hover:underline"
                   >
-                    {a.headline}
+                    {headline}
                   </a>
                 </h2>
                 <p className="max-w-[870px] text-base leading-relaxed text-muted-foreground [overflow-wrap:anywhere]">
-                  {a.summary}
+                  {summary}
                 </p>
                 {a.source_link && (
                   <a
