@@ -48,7 +48,6 @@ export function TagsTable({ tags, usedColors, filtered, sorts, params }: Props) 
         <thead className="border-b bg-muted/40 text-[11px] tracking-[0.12em] text-muted-foreground uppercase">
           <tr>
             <SortHeader {...header} column="name" label="Tag" />
-            <th className="px-4 py-3 font-medium">Slug</th>
             <SortHeader {...header} column="entries" label="Entries" />
             <SortHeader {...header} column="added" label="Added" />
             <th className="px-4 py-3">

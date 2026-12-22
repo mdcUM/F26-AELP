@@ -32,7 +32,6 @@ export function formatTagSorts(sorts: TagSort[]) {
 export type TagRow = {
   id: number;
   name: string;
-  slug: string;
   color: string;
   createdAt: string;
   entryCount: number;
@@ -70,7 +69,6 @@ export async function listTagRows({
   type Row = {
     id: number;
     name: string;
-    name_slug: string;
     // Missing until the tag colors migration has been run.
     color?: string | null;
     created_at: string;
@@ -80,7 +78,6 @@ export async function listTagRows({
   const all = (data as unknown as Row[]).map((r) => ({
     id: r.id,
     name: r.name,
-    slug: r.name_slug,
     color: tagColor(r),
     createdAt: r.created_at,
     entryCount: r.article_tags[0]?.count ?? 0,
@@ -91,7 +88,7 @@ export async function listTagRows({
   const rows = all
     .filter(
       (t) =>
-        (!search || t.name.toLowerCase().includes(search) || t.slug.includes(search)) &&
+        (!search || t.name.toLowerCase().includes(search)) &&
         (filters.usage !== "used" || t.entryCount > 0) &&
         (filters.usage !== "unused" || t.entryCount === 0) &&
         (filters.entriesMin === undefined || t.entryCount >= filters.entriesMin) &&
