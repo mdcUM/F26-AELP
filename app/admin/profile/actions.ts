@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { ownerIds } from "@/lib/admin/owners";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
@@ -99,7 +100,14 @@ export async function deleteAccount(): Promise<ProfileResult> {
   const { supabase, user } = await signedInUser();
   if (!user) return { ok: false, message: "Your session expired. Sign in again." };
   if (user.app_metadata?.role === "owner") {
-    return { ok: false, message: "The owner account can't be deleted. Transfer ownership first." };
+    const owners = await ownerIds();
+    if ("error" in owners) return { ok: false, message: owners.error };
+    if (owners.filter((id) => id !== user.id).length === 0) {
+      return {
+        ok: false,
+        message: "You're the only owner, so this account can't be deleted. Make someone else an owner first.",
+      };
+    }
   }
 
   await removeAvatarFiles(user.id);

@@ -9,7 +9,7 @@ export default function NoAccessPage() {
       </span>
       <h1 className="text-xl font-semibold">You don&apos;t have access to this page</h1>
       <p className="text-sm text-muted-foreground">
-        Ask the owner to give you access from the Members page.
+        Ask an owner to give you access from the Members page.
       </p>
       <Link href="/admin" className="text-sm font-medium text-[#B92E36] hover:underline">
         Back to admin home

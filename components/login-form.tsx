@@ -53,7 +53,7 @@ export function LoginForm() {
     <AuthCard
       eyebrow="Editor sign in"
       title="Log in"
-      description="Use the email the owner added you with."
+      description="Use the email an owner added you with."
       footer={
         <>
           New editor? <AuthLink href="/auth/sign-up">Set up your account</AuthLink>

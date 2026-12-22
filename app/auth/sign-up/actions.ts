@@ -26,7 +26,7 @@ export async function finishSignUp(email: string, password: string): Promise<Sig
     return {
       ok: false,
       reason: "not-invited",
-      message: "This email hasn't been set up yet. Ask the owner to add you from the Members page.",
+      message: "This email hasn't been set up yet. Ask an owner to add you from the Members page.",
     };
   }
   if (user.app_metadata?.setup !== "pending") {

@@ -49,7 +49,7 @@ export function SignUpForm() {
     <AuthCard
       eyebrow="New editor"
       title="Set up your account"
-      description="Use the email the owner added you with, then choose a password."
+      description="Use the email an owner added you with, then choose a password."
       footer={
         <>
           Already set up? <AuthLink href="/auth/login">Log in</AuthLink>

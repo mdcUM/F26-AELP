@@ -1,10 +1,12 @@
 "use server";
 
 import { headers } from "next/headers";
+import type { User } from "@supabase/supabase-js";
 import { revalidatePath } from "next/cache";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getAccess } from "@/lib/admin/access";
 import { ALL_PERMISSIONS, cleanPermissions, readAccess } from "@/lib/admin/permissions";
+import { ownerIds } from "@/lib/admin/owners";
 
 export type MemberResult = { ok: true } | { ok: false; message: string; sessionExpired?: boolean };
 
@@ -30,7 +32,7 @@ async function editorTarget(userId: string, selfId: string) {
   const { data, error } = await supabase.auth.admin.getUserById(userId);
   if (error || !data.user) return { error: "That member no longer exists." } as const;
   if (readAccess(data.user.app_metadata).role === "owner") {
-    return { error: "The owner's access can't be changed." } as const;
+    return { error: "An owner's access can't be changed. Change them to an editor first." } as const;
   }
   return { supabase } as const;
 }
@@ -94,7 +96,7 @@ export async function removeMember(userId: string): Promise<MemberResult> {
 export async function transferOwnership(userId: string): Promise<MemberResult> {
   const access = await getAccess();
   if (!access) return SESSION_EXPIRED;
-  if (access.role !== "owner") return { ok: false, message: "Only the owner can do that." };
+  if (access.role !== "owner") return { ok: false, message: "Only an owner can do that." };
   if (userId === access.user.id) return { ok: false, message: "You can't transfer ownership to yourself." };
 
   const supabase = createAdminClient();
@@ -130,6 +132,69 @@ export async function transferOwnership(userId: string): Promise<MemberResult> {
       ok: false,
       message: `${demoteError.message} The target is now an owner; retry the transfer to finish.`,
     };
+  }
+  return done();
+}
+
+/** Called by an owner. Only owners can add or remove owners. */
+type OwnerTarget =
+  | { denied: MemberResult }
+  | { supabase: ReturnType<typeof createAdminClient>; target: User };
+
+async function ownerAction(userId: string): Promise<OwnerTarget> {
+  const access = await getAccess();
+  if (!access) return { denied: SESSION_EXPIRED } as const;
+  if (access.role !== "owner") {
+    return { denied: { ok: false, message: "Only an owner can do that." } } as const;
+  }
+  if (userId === access.user.id) {
+    return { denied: { ok: false, message: "You can't change your own role." } } as const;
+  }
+  const supabase = createAdminClient();
+  const { data, error } = await supabase.auth.admin.getUserById(userId);
+  if (error || !data.user) {
+    return { denied: { ok: false, message: "That member no longer exists." } } as const;
+  }
+  return { supabase, target: data.user } as const;
+}
+
+/** Adds another owner. The person making the change stays an owner too. */
+export async function makeOwner(userId: string): Promise<MemberResult> {
+  const result = await ownerAction(userId);
+  if ("denied" in result) return result.denied;
+  const { supabase, target } = result;
+
+  if (target.app_metadata?.setup === "pending") {
+    return { ok: false, message: "They need to accept their invite first." };
+  }
+  if (readAccess(target.app_metadata).role === "owner") return done();
+
+  const { error } = await supabase.auth.admin.updateUserById(userId, {
+    app_metadata: { role: "owner", permissions: [] },
+  });
+  if (error) return { ok: false, message: error.message };
+  return done();
+}
+
+/** Changes another owner back to an editor with full access. */
+export async function removeOwner(userId: string): Promise<MemberResult> {
+  const result = await ownerAction(userId);
+  if ("denied" in result) return result.denied;
+  const { supabase, target } = result;
+  if (readAccess(target.app_metadata).role !== "owner") return done();
+
+  const { error } = await supabase.auth.admin.updateUserById(userId, {
+    app_metadata: { role: "editor", permissions: ALL_PERMISSIONS },
+  });
+  if (error) return { ok: false, message: error.message };
+
+  // Two owners removing each other at the same moment could leave nobody in charge.
+  const owners = await ownerIds();
+  if (!("error" in owners) && owners.length === 0) {
+    await supabase.auth.admin.updateUserById(userId, {
+      app_metadata: { role: "owner", permissions: [] },
+    });
+    return { ok: false, message: "The site needs at least one owner. Nothing was changed." };
   }
   return done();
 }

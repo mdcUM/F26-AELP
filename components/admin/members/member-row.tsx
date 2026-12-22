@@ -7,7 +7,9 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { PermissionPicker } from "@/components/admin/members/permission-picker";
 import {
+  makeOwner,
   removeMember,
+  removeOwner,
   transferOwnership,
   updateEditorAccess,
   type MemberResult,
@@ -48,7 +50,7 @@ export function MemberRow({
 }) {
   const router = useRouter();
   const pathname = usePathname();
-  const [mode, setMode] = useState<"view" | "edit" | "remove" | "transfer">("view");
+  const [mode, setMode] = useState<"view" | "edit" | "remove" | "transfer" | "demote">("view");
   const [permissions, setPermissions] = useState<Permission[]>(member.permissions);
   const [busy, setBusy] = useState(false);
   const isOwner = member.role === "owner";
@@ -117,6 +119,35 @@ export function MemberRow({
           )}
         </td>
         <td className="px-4 py-3.5">
+          {isOwner && !isYou && canTransfer && mode === "view" && (
+            <div className="flex justify-end">
+              <Button size="sm" variant="outline" onClick={() => setMode("demote")}>
+                Make editor
+              </Button>
+            </div>
+          )}
+          {mode === "demote" && (
+            <span className="flex items-center justify-end gap-2">
+              <span
+                className="text-xs whitespace-nowrap text-muted-foreground"
+                title="They keep full access, but can't manage owners"
+              >
+                Make editor?
+              </span>
+              <Button
+                size="sm"
+                className={redButton}
+                disabled={busy}
+                aria-label={`Yes, make ${display} an editor`}
+                onClick={() => run(() => removeOwner(member.id), `${display} is now an editor`)}
+              >
+                {busy ? "Saving..." : "Yes"}
+              </Button>
+              <Button size="sm" variant="outline" disabled={busy} onClick={() => setMode("view")}>
+                Cancel
+              </Button>
+            </span>
+          )}
           {editable && mode === "view" && (
             <div className="flex items-center justify-end gap-2">
               <Button
@@ -189,17 +220,30 @@ export function MemberRow({
                   </Button>
                 </div>
                 {!canTransfer ? null : mode === "transfer" ? (
-                  <span className="flex items-center gap-2 text-xs text-muted-foreground">
-                    Make {display} the owner? You&apos;ll become an editor with full access.
+                  <span className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                    Make {display} an owner? Owners can do everything, including managing other
+                    owners.
                     <Button
                       size="sm"
                       className={redButton}
                       disabled={busy}
+                      onClick={() => run(() => makeOwner(member.id), `${display} is now an owner`)}
+                    >
+                      Add as owner
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      disabled={busy}
+                      title="They become the owner and you become an editor with full access"
                       onClick={() =>
-                        run(() => transferOwnership(member.id), `${display} is now the owner`)
+                        run(
+                          () => transferOwnership(member.id),
+                          `${display} is now an owner. You're an editor.`,
+                        )
                       }
                     >
-                      Yes, transfer
+                      Hand over and become an editor
                     </Button>
                     <Button size="sm" variant="outline" disabled={busy} onClick={() => setMode("edit")}>
                       Cancel
