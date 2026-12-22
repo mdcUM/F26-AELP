@@ -10,7 +10,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { saveTag } from "@/app/admin/tags/actions";
 import { TagColorPicker } from "@/components/admin/tags/tag-color-picker";
 import { DEFAULT_TAG_COLORS, tagStyle } from "@/lib/tags/colors";
-import { slugifyTag, TAG_NAME_MAX } from "@/lib/tags/validation";
+import { TAG_NAME_MAX } from "@/lib/tags/validation";
 
 export function NewTagButton({ usedColors }: { usedColors: string[] }) {
   const router = useRouter();
@@ -75,13 +75,7 @@ export function NewTagButton({ usedColors }: { usedColors: string[] }) {
             aria-invalid={Boolean(error)}
             className="h-10"
           />
-          {error ? (
-            <p className="text-sm text-destructive">{error}</p>
-          ) : (
-            name.trim() && (
-              <p className="text-xs text-muted-foreground">Slug: {slugifyTag(name) || "—"}</p>
-            )
-          )}
+          {error && <p className="text-sm text-destructive">{error}</p>}
           <div className="flex items-center justify-between gap-3">
             <span className="shrink-0 text-sm font-medium">Color</span>
             <span

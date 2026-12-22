@@ -13,11 +13,12 @@ export const ALL = "all";
 
 export type FilterOption = { value: string; label: string; count?: number };
 
-// Shared by every public filter and sort dropdown, including TagFilter.
+// Shared by every public filter and sort dropdown, including TagFilter. The menu opens at the
+// same width as its box.
 export const filterTriggerClass =
-  "flex h-8 items-center justify-between gap-2 border border-input bg-transparent px-3 text-xs outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 data-[state=open]:border-navy dark:border-white/20 dark:data-[state=open]:border-white/60";
+  "flex h-8 w-full items-center justify-between gap-2 border border-input bg-transparent px-3 text-xs outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 data-[state=open]:border-navy dark:border-white/20 dark:data-[state=open]:border-white/60";
 export const filterMenuClass =
-  "max-h-80 w-(--radix-dropdown-menu-trigger-width) min-w-44 rounded-none [&_*]:rounded-none";
+  "max-h-80 w-(--radix-dropdown-menu-trigger-width) rounded-none [&_*]:rounded-none";
 
 /** A single-choice dropdown that looks like TagFilter. The trigger shows the current choice. */
 export function ChoiceMenu({
@@ -26,7 +27,7 @@ export function ChoiceMenu({
   options,
   value,
   onValueChange,
-  className = "w-full sm:w-[170px]",
+  className = "sm:w-[165px]",
 }: {
   label: string;
   /** Shown on the trigger while nothing is filtered, e.g. "Choose date". */

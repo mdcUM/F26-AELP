@@ -62,7 +62,6 @@ export function ArticleList({
   const shown = (key: HiddenKey) => !hidden.includes(key);
   const [company, setCompany] = useState(ALL);
   const [date, setDate] = useState(ALL);
-  const [source, setSource] = useState(ALL);
   const [industry, setIndustry] = useState(ALL);
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState("new");
@@ -75,7 +74,6 @@ export function ArticleList({
     return articles
       .filter((a) => company === ALL || a.company?.name === company)
       .filter((a) => industry === ALL || a.company?.industry === industry)
-      .filter((a) => source === ALL || sourceOf(a.source_link) === source)
       .filter((a) => !inDateRange || inDateRange(a.date))
       // An article has to have every selected tag.
       .filter((a) => tags.every((name) => a.tags.some((t) => t.name === name)))
@@ -94,13 +92,12 @@ export function ArticleList({
             ? (b.date ?? "").localeCompare(a.date ?? "")
             : (a.date ?? "").localeCompare(b.date ?? "")),
       );
-  }, [articles, company, companyName, date, industry, query, sort, source, tags]);
+  }, [articles, company, companyName, date, industry, query, sort, tags]);
 
   const options = useMemo(
     () => ({
       company: countOptions(articles.map((a) => a.company?.name)),
       industry: countOptions(articles.map((a) => a.company?.industry)),
-      source: countOptions(articles.map((a) => sourceOf(a.source_link))),
       date: dateOptions(articles.map((a) => a.date)),
       tags: countOptions(articles.flatMap((a) => a.tags.map((t) => t.name))).map((o) => ({
         name: o.value,
@@ -121,7 +118,6 @@ export function ArticleList({
   function clearFilters() {
     setCompany(ALL);
     setDate(ALL);
-    setSource(ALL);
     setIndustry(ALL);
     setTags([]);
     setPage(1);
@@ -136,7 +132,6 @@ export function ArticleList({
         set: setDate,
         label: options.date.find((o) => o.value === date)?.label ?? date,
       },
-      { value: source, set: setSource, label: source },
     ]
       .filter((f) => f.value !== ALL)
       .map((f) => ({ label: f.label, clear: () => change(f.set)(ALL) })),
@@ -192,7 +187,7 @@ export function ArticleList({
             options={options.company}
             value={company}
             onValueChange={change(setCompany)}
-            className="w-full sm:w-[160px]"
+            className="sm:w-[170px]"
           />
         )}
         {!companyName && shown("articles.industry") && (
@@ -203,7 +198,7 @@ export function ArticleList({
             options={options.industry}
             value={industry}
             onValueChange={change(setIndustry)}
-            className="w-full sm:w-[150px]"
+            className="sm:w-[160px]"
           />
         )}
         {shown("articles.tags") && (
@@ -217,18 +212,7 @@ export function ArticleList({
             options={options.date}
             value={date}
             onValueChange={change(setDate)}
-            className="w-full sm:w-[130px]"
-          />
-        )}
-        {shown("articles.source") && (
-          <FilterSelect
-            label="Source"
-            placeholder="Choose source"
-            allLabel="All sources"
-            options={options.source}
-            value={source}
-            onValueChange={change(setSource)}
-            className="w-full sm:w-[145px]"
+            className="sm:w-[145px]"
           />
         )}
         <ChoiceMenu
@@ -236,7 +220,7 @@ export function ArticleList({
           options={SORTS}
           value={sort}
           onValueChange={change(setSort)}
-          className="col-start-2 w-full sm:ml-auto sm:w-[165px]"
+          className="col-start-2 sm:ml-auto sm:w-[165px]"
         />
       </div>
 

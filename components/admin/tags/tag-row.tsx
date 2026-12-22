@@ -11,7 +11,7 @@ import { deleteTag, saveTag } from "@/app/admin/tags/actions";
 import { TagColorPicker } from "@/components/admin/tags/tag-color-picker";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { tagStyle } from "@/lib/tags/colors";
-import { slugifyTag, TAG_NAME_MAX } from "@/lib/tags/validation";
+import { TAG_NAME_MAX } from "@/lib/tags/validation";
 import type { TagRow as Tag } from "@/lib/tags/queries";
 
 function formatDate(iso: string) {
@@ -108,9 +108,6 @@ export function TagRow({ tag, usedColors }: { tag: Tag; usedColors: string[] }) 
             {tag.name}
           </span>
         )}
-      </td>
-      <td className="px-4 py-3.5 font-mono text-xs text-muted-foreground">
-        {mode === "edit" ? slugifyTag(name) || "—" : tag.slug}
       </td>
       <td className="px-4 py-3.5 tabular-nums">
         {tag.entryCount > 0 ? (

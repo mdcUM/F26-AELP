@@ -97,7 +97,7 @@ export function CompanyTab({
             options={options.industry}
             value={industry}
             onValueChange={setIndustry}
-            className="w-full sm:w-[160px]"
+            className="sm:w-[160px]"
           />
         )}
         {shown("companies.tags") && (
@@ -111,7 +111,7 @@ export function CompanyTab({
             options={options.date}
             value={date}
             onValueChange={setDate}
-            className="w-full sm:w-[180px]"
+            className="sm:w-[170px]"
           />
         )}
         <ChoiceMenu
@@ -119,7 +119,7 @@ export function CompanyTab({
           options={SORTS}
           value={sort}
           onValueChange={setSort}
-          className="col-start-2 w-full sm:ml-auto sm:w-[165px]"
+          className="col-start-2 sm:ml-auto sm:w-[165px]"
         />
       </div>
 

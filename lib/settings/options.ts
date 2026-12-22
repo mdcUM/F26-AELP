@@ -2,7 +2,7 @@ export const SETTING_GROUPS = [
   {
     id: "articles",
     title: "Article filters",
-    description: "Filters above the article list. Tags, date, and source also appear on company pages.",
+    description: "Filters above the article list. Tags and date also appear on company pages.",
     href: "/",
     linkLabel: "View articles",
     options: [
@@ -10,7 +10,6 @@ export const SETTING_GROUPS = [
       { key: "articles.industry", label: "Industry" },
       { key: "articles.tags", label: "Tags" },
       { key: "articles.date", label: "Date" },
-      { key: "articles.source", label: "Source" },
     ],
   },
   {
