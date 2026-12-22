@@ -130,7 +130,6 @@ export function ArticleList({
     industry,
     query,
     sort,
-    source,
     tags,
   ]);
 
